@@ -1,0 +1,37 @@
+name: Tested on my system / Проверил на своей системе
+description: Report how a build or a step works on your distribution or Windows edition / Отчёт о том, как сборка или шаг работает на вашем дистрибутиве или выпуске Windows
+labels: ["platform-report"]
+body:
+  - type: input
+    id: system
+    attributes:
+      label: OS and version / ОС и версия
+      placeholder: "Ubuntu 24.04, Arch (rolling), Windows 11 Pro 24H2"
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop and display server / Окружение и дисплейный сервер
+      placeholder: "KDE Plasma 6, Wayland"
+  - type: checkboxes
+    id: virtualization
+    attributes:
+      label: Virtualization / Виртуализация
+      options:
+        - label: /dev/kvm exists and my user can open it / /dev/kvm есть и доступен моему пользователю
+        - label: /dev/vhost-vsock exists / /dev/vhost-vsock есть
+        - label: Hyper-V is enabled (Windows) / Hyper-V включён (Windows)
+  - type: input
+    id: tested
+    attributes:
+      label: What you tested (commit, milestone) / Что проверяли (коммит, этап)
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result / Результат
+      description: What worked and what did not, with logs if something failed / Что сработало, что нет, и логи, если что-то упало
+    validations:
+      required: true

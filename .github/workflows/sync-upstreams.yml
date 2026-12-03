@@ -1,0 +1,42 @@
+name: Sync upstream mirrors
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-upstreams
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: ${{ matrix.repo }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: Dictator
+            branch: main
+          - repo: Loom
+            branch: main
+          - repo: telegram-macos
+            branch: master
+          - repo: agent-desktop
+            branch: main
+    steps:
+      - name: Merge upstream into the mirror
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          REPO: tribune-project/${{ matrix.repo }}
+          BRANCH: ${{ matrix.branch }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The SYNC_TOKEN secret is missing. See CONTRIBUTING.md, section Maintainers."
+            exit 1
+          fi
+          gh api -X POST "repos/$REPO/merge-upstream" -f branch="$BRANCH" --jq '"\(.merge_type): \(.message)"'

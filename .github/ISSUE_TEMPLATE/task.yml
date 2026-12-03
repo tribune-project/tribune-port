@@ -1,0 +1,79 @@
+name: Task / Задача
+description: A piece of a work package from the porting plan / Часть пакета работ из плана порта
+labels: ["task", "needs-triage"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Work package
+      description: See docs/en/porting-plan.md, section 5 / См. docs/ru/porting-plan.md, раздел 5
+      options:
+        - WP0 · Fork and infrastructure
+        - WP1 · Core builds on Linux
+        - WP2 · Platform abstraction layer
+        - WP3 · Hypervisor QEMU/KVM
+        - WP4 · amd64 guest image
+        - WP5 · Security
+        - WP6 · Bot channel on Linux
+        - WP7 · tg-bridge on TDLib (MVP)
+        - WP8 · Desktop UI (Tauri)
+        - WP9 · Host tools
+        - WP11 · Packages and updates
+        - WP12 · Tests
+        - WP13 · Documentation
+        - WP7b · Remaining Telegram tools
+        - WP10 · Dictation
+        - WP14 · Widgets and add-ons
+        - WP15 · Desktop view
+        - W1 · Core on Windows
+        - W2 · Hyper-V backend
+        - W3 · Windows secrets and peer checks
+        - W4 · Windows installer
+        - W5 · Windows host tools
+        - W6 · Windows dictation
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Role / Роль
+      options:
+        - C · Core (Swift)
+        - V · VM / Infra
+        - S · Security
+        - T · Telegram (TDLib)
+        - F · Frontend (Tauri)
+        - D · Desktop / DevOps
+        - W · Windows
+        - L · Lead
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What to do / Что сделать
+      description: The goal and the files or components involved / Цель и затронутые файлы или компоненты
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Done when / Готово, когда
+      description: Checkable criteria, ideally a test or a command to run / Проверяемые критерии, лучше всего тест или команда
+      placeholder: |
+        - [ ] `swift build` passes in CI on Linux
+        - [ ] ...
+    validations:
+      required: true
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimate (person-days, with AI) / Оценка (человеко-дни, с ИИ)
+      placeholder: "1"
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Depends on / Зависит от
+      placeholder: "#12, #15"

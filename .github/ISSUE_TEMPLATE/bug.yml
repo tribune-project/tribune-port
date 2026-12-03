@@ -1,0 +1,44 @@
+name: Bug / Ошибка
+description: Something in Tribune does not work / Что-то в Tribune не работает
+labels: ["bug", "needs-triage"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Что случилось
+      description: What you did, what you expected and what you got / Что сделали, что ожидали и что получили
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Как воспроизвести
+      placeholder: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tribune version or commit / Версия или коммит Tribune
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: OS, desktop, CPU / ОС, окружение рабочего стола, процессор
+      placeholder: "Fedora 41, GNOME 47 (Wayland), x86_64"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Логи
+      description: Remove API keys, tokens and personal messages first / Сначала удалите API-ключи, токены и личные сообщения
+      render: text
+  - type: markdown
+    attributes:
+      value: |
+        Found a security problem? Do not file it here: see SECURITY.md.
+        Нашли уязвимость? Не пишите о ней здесь: см. SECURITY.md.

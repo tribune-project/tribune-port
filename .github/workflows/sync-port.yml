@@ -1,0 +1,70 @@
+name: Sync port branch with upstream
+
+on:
+  schedule:
+    - cron: "43 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: sync-port
+  cancel-in-progress: false
+
+env:
+  FORK: tribune-project/Dictator
+  MIRROR_BRANCH: main
+  PORT_BRANCH: tribune
+
+jobs:
+  pull-request:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or refresh the sync pull request
+        id: sync
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The SYNC_TOKEN secret is missing. See CONTRIBUTING.md, section Maintainers."
+            exit 1
+          fi
+          behind=$(gh api "repos/$FORK/compare/$PORT_BRANCH...$MIRROR_BRANCH" --jq .ahead_by)
+          echo "The port branch is $behind commits behind the mirror."
+          if [ "$behind" = "0" ]; then
+            echo "state=current" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          number=$(gh pr list -R "$FORK" --base "$PORT_BRANCH" --head "$MIRROR_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            url=$(gh pr create -R "$FORK" --base "$PORT_BRANCH" --head "$MIRROR_BRANCH" \
+              --title "Sync upstream into $PORT_BRANCH" \
+              --body "Daily sync: merges upstream \`$MIRROR_BRANCH\` into \`$PORT_BRANCH\`. Opened by the sync-port workflow in tribune-project/tribune-port. Review the merge, keep macOS behaviour unchanged, and merge with a merge commit.")
+            number=${url##*/}
+          fi
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            mergeable=$(gh pr view "$number" -R "$FORK" --json mergeable --jq .mergeable)
+            [ "$mergeable" != "UNKNOWN" ] && break
+            sleep 15
+          done
+          echo "Pull request #$number is $mergeable."
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "behind=$behind" >> "$GITHUB_OUTPUT"
+          echo "state=$mergeable" >> "$GITHUB_OUTPUT"
+
+      - name: Report a conflict
+        if: steps.sync.outputs.state == 'CONFLICTING'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.sync.outputs.number }}
+          BEHIND: ${{ steps.sync.outputs.behind }}
+        run: |
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --label upstream-conflict --state open --json number --jq '.[0].number // empty')
+          body="The daily sync pull request https://github.com/$FORK/pull/$NUMBER conflicts with upstream ($BEHIND commits behind). The on-duty maintainer resolves it today: merge upstream into \`$PORT_BRANCH\` locally, fix the conflicts, push, and close this issue."
+          if [ -n "$open" ]; then
+            gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "Still conflicting on $(date -u +%F). $body"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --label upstream-conflict --title "Upstream sync conflict" --body "$body"
+          fi

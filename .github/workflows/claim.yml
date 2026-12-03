@@ -1,0 +1,59 @@
+name: Claim tasks
+
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  command:
+    if: github.event_name == 'issue_comment' && !github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - name: Handle /claim and /unclaim
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.comment.body }}
+          AUTHOR: ${{ github.event.comment.user.login }}
+          NUMBER: ${{ github.event.issue.number }}
+          STATE: ${{ github.event.issue.state }}
+        run: |
+          command=$(printf '%s' "$BODY" | head -n 1 | tr -d '\r' | awk '{print $1}')
+          case "$command" in
+            /claim)
+              if [ "$STATE" != "open" ]; then exit 0; fi
+              taken=$(gh issue view "$NUMBER" -R "$GITHUB_REPOSITORY" --json assignees --jq '[.assignees[].login] | join(", ")')
+              if [ -n "$taken" ] && [ "$taken" != "$AUTHOR" ]; then
+                gh issue comment "$NUMBER" -R "$GITHUB_REPOSITORY" --body "@$AUTHOR this task is already claimed by $taken. Pick another one, or ask in the thread if it looks abandoned. / Задача уже занята, выберите другую или спросите в обсуждении."
+                exit 0
+              fi
+              gh issue edit "$NUMBER" -R "$GITHUB_REPOSITORY" --add-assignee "$AUTHOR"
+              gh issue comment "$NUMBER" -R "$GITHUB_REPOSITORY" --body "@$AUTHOR the task is yours. Post progress at least every 5 days, or it returns to the pool. \`/unclaim\` releases it. / Задача ваша. Отписывайтесь о прогрессе хотя бы раз в 5 дней, иначе она вернётся в общий пул. \`/unclaim\` — отказаться."
+              ;;
+            /unclaim)
+              gh issue edit "$NUMBER" -R "$GITHUB_REPOSITORY" --remove-assignee "$AUTHOR"
+              ;;
+          esac
+
+  release-stale:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Return claims without activity for 5 days to the pool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cutoff=$(date -u -d '5 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 500 --json number,assignees,updatedAt,labels \
+            --jq ".[] | select(.assignees | length > 0) | select(.updatedAt < \"$cutoff\") | select([.labels[].name] | index(\"pinned-claim\") | not) | \"\(.number) \([.assignees[].login] | join(\",\"))\"" |
+          while read -r number people; do
+            for person in ${people//,/ }; do
+              gh issue edit "$number" -R "$GITHUB_REPOSITORY" --remove-assignee "$person"
+            done
+            gh issue comment "$number" -R "$GITHUB_REPOSITORY" --body "No activity for 5 days, so this task is back in the pool. Comment \`/claim\` to take it. / 5 дней без активности, задача вернулась в общий пул. Напишите \`/claim\`, чтобы взять её."
+          done
