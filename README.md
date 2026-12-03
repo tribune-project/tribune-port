@@ -104,11 +104,19 @@ gantt
 Generated daily from the [task board](https://github.com/tribune-project/tribune-port/issues) by [a workflow](.github/workflows/status.yml).
 
 <!-- status:start -->
-No tasks on the board yet.
+Linux MVP: **0 of 92** person-days done (0%) · 96 open tasks
+
+```mermaid
+xychart-beta
+  title "Work package progress, % of estimated person-days done"
+  x-axis ["WP0", "WP1", "WP2", "WP3", "WP4", "WP5", "WP6", "WP7", "WP8", "WP9", "WP11", "WP12", "WP13", "WP7b", "WP10", "WP14", "WP15", "W1", "W2", "W3", "W4", "W5", "W6"]
+  y-axis "%" 0 --> 100
+  bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+```
 
 Port branch is **0** upstream commits behind
 
-<sub>Updated automatically on 2026-12-04</sub>
+<sub>Updated automatically on 2026-12-03</sub>
 <!-- status:end -->
 
 ## Contribute
