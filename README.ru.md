@@ -1,6 +1,6 @@
 <div align="center">
 
-# Tribune
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tribune-wordmark-reversed.svg"><img src="brand/tribune-wordmark.svg" alt="Tribune" width="360"></picture></h1>
 
 **Открытый self-hosted ИИ-агент для Telegram на Linux и Windows.**
 Порт [Dictator](https://github.com/TelegramMessenger/Dictator), который делает сообщество: агент работает в изолированной виртуальной машине, читает и действует в вашем Telegram только в рамках заданных вами разрешений и никогда не видит ваш API-ключ модели.

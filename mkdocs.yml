@@ -10,6 +10,8 @@ exclude_docs: |
 
 theme:
   name: material
+  logo: assets/tribune-symbol-reversed.svg
+  favicon: assets/favicon-32.png
   features:
     - navigation.sections
     - content.code.copy
@@ -17,16 +19,21 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Light mode
+
+extra_css:
+  - assets/stylesheets/brand.css
 
 markdown_extensions:
   - admonition

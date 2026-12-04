@@ -1,6 +1,6 @@
 <div align="center">
 
-# Tribune
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tribune-wordmark-reversed.svg"><img src="brand/tribune-wordmark.svg" alt="Tribune" width="360"></picture></h1>
 
 **Open-source, self-hosted AI agent for Telegram on Linux and Windows.**
 A community port of [Dictator](https://github.com/TelegramMessenger/Dictator): the agent runs in an isolated virtual machine, reads and acts in your Telegram within the permissions you set, and never sees your model API key.
