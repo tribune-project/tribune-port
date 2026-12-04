@@ -15,7 +15,7 @@ Tribune is a community port of [Dictator](https://github.com/TelegramMessenger/D
 ## Why Tribune
 
 - **A personal AI agent in Telegram**, reachable from any Telegram app through your own bot or from a local chat window.
-- **Real isolation:** QEMU/KVM on Linux, Hyper-V on Windows. The agent reaches your computer only through narrow, audited channels.
+- **Real isolation:** QEMU with KVM on Linux, QEMU with WHPX on Windows. The agent reaches your computer only through narrow, audited channels.
 - **Your API key stays on the host.** The proxy adds it to requests and enforces limits.
 - **Permissions you control:** Allow, Ask or Never for every Telegram action.
 - **Any model:** OpenRouter, Anthropic, OpenAI, a ChatGPT plan or a local model.
@@ -27,4 +27,4 @@ Read the [porting plan](porting-plan.md): the current architecture, the blockers
 
 ## Help build it
 
-We need Swift, QEMU/KVM, TDLib, Tauri/TypeScript, Linux packaging and Windows/Hyper-V skills. Start with the [contributor guide](https://github.com/tribune-project/tribune-port/blob/main/CONTRIBUTING.md) and pick a [good first issue](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue).
+We need Swift, QEMU/KVM, TDLib, Tauri/TypeScript, Linux packaging and Windows/QEMU skills. Start with the [contributor guide](https://github.com/tribune-project/tribune-port/blob/main/CONTRIBUTING.md) and pick a [good first issue](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue).

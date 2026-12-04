@@ -20,7 +20,7 @@ Thank you for helping. Tribune ports Dictator, an AI agent for Telegram, from ma
 | **T · Telegram** | TDLib, Telegram API | the bot channel and `tg-bridge`, which runs Telegram actions |
 | **F · Frontend** | Tauri, TypeScript, Svelte or React | the desktop app: setup, settings, approvals, local chat |
 | **D · Desktop / DevOps** | Linux desktop, packaging, CI | host tools, AppImage/.deb, release pipeline |
-| **W · Windows** | Windows, Hyper-V, Swift for Windows | the Windows port |
+| **W · Windows** | Windows, QEMU/WHPX, Swift for Windows | the Windows port |
 
 Not sure? Test builds on your system and file a "Tested on my system" report. That help is valuable too.
 

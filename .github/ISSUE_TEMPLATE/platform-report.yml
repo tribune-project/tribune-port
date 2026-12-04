@@ -21,7 +21,7 @@ body:
       options:
         - label: /dev/kvm exists and my user can open it / /dev/kvm есть и доступен моему пользователю
         - label: /dev/vhost-vsock exists / /dev/vhost-vsock есть
-        - label: Hyper-V is enabled (Windows) / Hyper-V включён (Windows)
+        - label: Windows Hypervisor Platform is enabled / Платформа гипервизора Windows включена
   - type: input
     id: tested
     attributes:

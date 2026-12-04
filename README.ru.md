@@ -28,7 +28,7 @@ Dictator — ИИ-ассистент, который команда Telegram д�
 Что будет после порта:
 
 - **Личный ИИ-агент в Telegram**: пишите ему из любого приложения Telegram через собственного бота или из локального окна чата.
-- **Настоящая изоляция**: агент живёт в виртуальной машине (QEMU/KVM на Linux, Hyper-V на Windows) и достаёт до компьютера только через узкие проверяемые каналы.
+- **Настоящая изоляция**: агент живёт в виртуальной машине (QEMU с KVM на Linux, QEMU с WHPX на Windows) и достаёт до компьютера только через узкие проверяемые каналы.
 - **Ключ остаётся у вас**: API-ключ модели не попадает в VM. Прокси на хосте добавляет его к каждому запросу и следит за лимитами.
 - **Разрешения под вашим контролем**: каждое действие в Telegram — «Разрешить», «Спросить» или «Никогда». По умолчанию чтение разрешено, а всё, что пишет, сначала спрашивает.
 - **Своя модель**: OpenRouter, Anthropic, OpenAI, подписка ChatGPT или локальная модель.
@@ -54,7 +54,7 @@ flowchart LR
     TG <--> D
     UI <--> D
     B <--> D
-    D <-->|только vsock / hvsock| H
+    D <-->|только vsock / pipe| H
     style VM stroke:#E3A535,stroke-width:1.5px
     D -->|добавляет API-ключ| M[(Провайдер модели)]
 ```
@@ -92,16 +92,14 @@ gantt
     M4 · v0.1.0-beta                          :milestone, crit, m4, after rel, 0d
     section Windows
     Ядро на Windows (W1)                      :win1, after m1, 7d
-    Бэкенд Hyper-V (W2)                       :win2, after win1, 7d
+    Бэкенд QEMU + WHPX (W2)                   :win2, after win1, 7d
     Установщик, секреты (W3, W4)              :win3, after win2, 7d
 ```
 
 | Платформа | Цель | Статус |
 |---|---|---|
 | Linux (x86_64) | v0.1 beta | 🛠 портируем |
-| Windows 10/11 Pro | v0.1 alpha | 🛠 портируем |
-| Windows Home | позже, слабая изоляция (WSL2) | 📋 в планах |
-| Linux (arm64) | не планируется, PR приветствуются | — |
+| Windows 10/11 | v0.1 alpha | 🛠 портируем |
 | macOS | используйте оригинальный [Dictator](https://github.com/TelegramMessenger/Dictator) | ✅ апстрим |
 
 ## Прогресс
@@ -144,7 +142,7 @@ xychart-beta
 2. Выберите issue с меткой [`good first issue`](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue) или задачу для своей роли и напишите в комментарии `/claim`.
 3. Код, написанный с ИИ, приветствуется. Следуйте [AGENTS.md](AGENTS.md) — за то, что отправляете, отвечаете вы.
 
-Больше всего нужны: **Swift на Linux**, **QEMU/KVM**, **TDLib**, **Tauri/TypeScript**, **упаковка для Linux**, **Windows и Hyper-V**.
+Больше всего нужны: **Swift на Linux**, **QEMU/KVM**, **TDLib**, **Tauri/TypeScript**, **упаковка для Linux**, **Windows и QEMU/WHPX**.
 
 ## Репозитории
 

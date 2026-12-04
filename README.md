@@ -28,7 +28,7 @@ It only exists for macOS, and nothing similar is planned for other desktops. **T
 What you get once the port lands:
 
 - **A personal AI agent in Telegram**: chat with it from any Telegram app through your own bot, or from a local chat window.
-- **Real isolation**: the agent lives in a virtual machine (QEMU/KVM on Linux, Hyper-V on Windows). It reaches your computer only through narrow, audited channels.
+- **Real isolation**: the agent lives in a virtual machine (QEMU with KVM on Linux, QEMU with WHPX on Windows). It reaches your computer only through narrow, audited channels.
 - **Your key stays yours**: the model API key never enters the VM. The host proxy adds it to each request and enforces limits.
 - **Permissions you control**: every Telegram action is Allow, Ask or Never. Out of the box, reading is allowed and anything that writes asks first.
 - **Bring your own model**: OpenRouter, Anthropic, OpenAI, a ChatGPT plan, or a local model.
@@ -54,7 +54,7 @@ flowchart LR
     TG <--> D
     UI <--> D
     B <--> D
-    D <-->|vsock / hvsock only| H
+    D <-->|vsock / pipe only| H
     style VM stroke:#E3A535,stroke-width:1.5px
     D -->|adds API key| M[(Model provider)]
 ```
@@ -92,16 +92,14 @@ gantt
     M4 · v0.1.0-beta                          :milestone, crit, m4, after rel, 0d
     section Windows
     Core on Windows (W1)                      :win1, after m1, 7d
-    Hyper-V backend (W2)                      :win2, after win1, 7d
+    QEMU + WHPX backend (W2)                  :win2, after win1, 7d
     Installer, secrets (W3, W4)               :win3, after win2, 7d
 ```
 
 | Platform | Target | Status |
 |---|---|---|
 | Linux (x86_64) | v0.1 beta | 🛠 porting |
-| Windows 10/11 Pro | v0.1 alpha | 🛠 porting |
-| Windows Home | later, weaker isolation (WSL2) | 📋 planned |
-| Linux (arm64) | not planned, PRs welcome | — |
+| Windows 10/11 | v0.1 alpha | 🛠 porting |
 | macOS | use upstream [Dictator](https://github.com/TelegramMessenger/Dictator) | ✅ upstream |
 
 ## Progress
@@ -144,7 +142,7 @@ We are building this with the community, and you can help even with a few hours 
 2. Pick an issue labelled [`good first issue`](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue) or one for your role, and comment `/claim`.
 3. AI-assisted contributions are welcome. Follow [AGENTS.md](AGENTS.md), and you stay responsible for what you submit.
 
-Most wanted: **Swift on Linux**, **QEMU/KVM**, **TDLib**, **Tauri/TypeScript**, **Linux desktop packaging**, **Windows and Hyper-V**.
+Most wanted: **Swift on Linux**, **QEMU/KVM**, **TDLib**, **Tauri/TypeScript**, **Linux desktop packaging**, **Windows and QEMU/WHPX**.
 
 ## Repositories
 

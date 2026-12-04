@@ -8,7 +8,7 @@ Tribune lets an AI agent act in a Telegram account, so security bugs matter here
 
 Especially interesting:
 
-- a way for the agent in the VM to reach the host beyond its vsock/hvsock channels;
+- a way for the agent in the VM to reach the host beyond its vsock or named-pipe channels;
 - a way to read the model API key, Telegram session or other secrets from the VM or from another local user;
 - a way to bypass Telegram action policies (Allow / Ask / Never) or the ban on secret chats;
 - a way for a local process to talk to `tribuned` without being an allowed client.
@@ -25,7 +25,7 @@ Tribune даёт ИИ-агенту действовать в аккаунте Te
 
 Особенно интересно:
 
-- способ для агента в VM выйти на хост за пределы каналов vsock/hvsock;
+- способ для агента в VM выйти на хост за пределы каналов vsock или именованного канала;
 - способ прочитать API-ключ модели, сессию Telegram или другие секреты из VM или от имени другого локального пользователя;
 - способ обойти политики действий в Telegram («Разрешить» / «Спросить» / «Никогда») или запрет на секретные чаты;
 - способ для локального процесса подключиться к `tribuned`, не будучи разрешённым клиентом.

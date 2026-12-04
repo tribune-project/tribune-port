@@ -20,7 +20,7 @@
 | **T · Telegram** | TDLib, Telegram API | бот-канал и `tg-bridge`, который выполняет действия в Telegram |
 | **F · Frontend** | Tauri, TypeScript, Svelte или React | десктопное приложение: настройка, параметры, подтверждения, локальный чат |
 | **D · Desktop / DevOps** | Linux-десктоп, упаковка, CI | инструменты хоста, AppImage/.deb, конвейер релизов |
-| **W · Windows** | Windows, Hyper-V, Swift for Windows | порт на Windows |
+| **W · Windows** | Windows, QEMU/WHPX, Swift for Windows | порт на Windows |
 
 Не уверены? Проверяйте сборки на своей системе и присылайте отчёты «Проверил на своей системе». Это тоже ценная помощь.
 

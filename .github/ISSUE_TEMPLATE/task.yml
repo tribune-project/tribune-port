@@ -26,7 +26,7 @@ body:
         - WP14 · Widgets and add-ons
         - WP15 · Desktop view
         - W1 · Core on Windows
-        - W2 · Hyper-V backend
+        - W2 · QEMU + WHPX backend
         - W3 · Windows secrets and peer checks
         - W4 · Windows installer
         - W5 · Windows host tools

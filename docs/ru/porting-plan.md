@@ -14,7 +14,7 @@ Tribune — общественный форк [Dictator](https://github.com/Tele
 - **Главная проблема — не ядро, а Telegram-клиент.** На macOS интерфейс агента и исполнение 343 Telegram-действий живут внутри форка Telegram for macOS (`LocalAgent` 44 тыс. + `AIAssistantUI` 25 тыс. строк на `TelegramCore`/`Postbox`/AppKit). Под Linux и Windows его нет и не будет. Его нужно заменить своим компонентом.
 - **GUI-приложение не портируем.** `AgentHarnessApp` (30 тыс. строк AppKit + TGUIKit) пишем заново как веб-интерфейс поверх уже существующего API `/v1/*` в оболочке Tauri, одна кодовая база для Linux и Windows.
 - **Loom-виджеты и правка экранов Telegram в MVP не входят:** `LoomUI` (62 тыс. строк) целиком на AppKit, а рисует виджеты Telegram for macOS.
-- **Реалистичный объём за месяц:** Linux beta (VM на QEMU/KVM, бот-канал, локальный чат, базовый набор Telegram-действий через TDLib, веб-UI, AppImage/.deb). Это ~92 человеко-дня с ИИ, то есть 5 активных участников на 4 недели. Windows за тот же месяц — альфа ядра с VM на Hyper-V при двух отдельных участниках. Полный паритет с macOS займёт 2–3 месяца.
+- **Реалистичный объём за месяц:** Linux beta (VM на QEMU/KVM, бот-канал, локальный чат, базовый набор Telegram-действий через TDLib, веб-UI, AppImage/.deb). Это ~92 человеко-дня с ИИ, то есть 5 активных участников на 4 недели. Windows за тот же месяц — альфа ядра с VM на QEMU с ускорением WHPX при двух отдельных участниках. Полный паритет с macOS займёт 2–3 месяца.
 
 ---
 
@@ -76,8 +76,8 @@ Bot API (телефон) ◀── long poll ───────────�
 
 | Подсистема | Файлы (основные) | Что на macOS | Замена на Linux | Замена на Windows | Сложность |
 |---|---|---|---|---|---|
-| Гипервизор | `HarnessVirtualMachine.swift` (233), `Harness+Computer.swift`, `VMStorage.swift`, `Harness+DiskCopies.swift` | Virtualization.framework, EFI, virtio-vsock/fs/net, APFS-клоны | QEMU/KVM (`vhost-vsock-pci`, virtiofsd, passt/slirp, QMP), qcow2 backing files или reflink | Hyper-V + hvsock (`AF_HYPERV`); WSL2 — только явно помеченный «слабый режим», см. B4 | Высокая |
-| Гостевой образ | `ImageStore.swift`, `GoldenBuilder.swift`, `scripts/golden*` | Debian arm64 raw, сборка на Apple Silicon | только Debian amd64, сборка в Linux CI | тот же amd64-образ в VHDX | Средняя |
+| Гипервизор | `HarnessVirtualMachine.swift` (233), `Harness+Computer.swift`, `VMStorage.swift`, `Harness+DiskCopies.swift` | Virtualization.framework, EFI, virtio-vsock/fs/net, APFS-клоны | QEMU/KVM (`vhost-vsock-pci`, virtiofsd, passt/slirp, QMP), qcow2 backing files или reflink | тот же QEMU с ускорением WHPX (любой выпуск Windows); virtio-serial в именованный канал вместо vsock; 9p или передача файлов по каналу вместо virtiofs | Высокая |
+| Гостевой образ | `ImageStore.swift`, `GoldenBuilder.swift`, `scripts/golden*` | Debian arm64 raw, сборка на Apple Silicon | только Debian amd64, сборка в Linux CI | тот же amd64-образ | Средняя |
 | Секреты и печати | `SecretStore.swift`, `StateSeal.swift`, `PairingSeal.swift`, `Harness+Credentials.swift` | Keychain с ACL | Secret Service (libsecret) с запасным зашифрованным файлом | DPAPI / Credential Manager | Средняя |
 | Проверка клиента сокета | `ClientPeer.swift`, `ClientServer.swift` | `SecCode`, audit token | `SO_PEERCRED` → `/proc/<pid>/exe` → хэш или путь из allowlist | named pipe + `GetNamedPipeClientProcessId` + Authenticode | Средняя |
 | Сокеты, процессы | `UnixSocketClient.swift`, `ProxyServer.swift`, `GuestGuardian.swift` и др. (`import Darwin`) | Darwin, kqueue | Glibc, epoll/Dispatch | WinSDK, AF_UNIX (Win10 1803+) или named pipes | Низкая (Linux) / Средняя (Win) |
@@ -106,7 +106,7 @@ Bot API (телефон) ◀── long poll ───────────�
 | B1 | **Лицензия** | P0 | В репозитории Dictator **нет файла LICENSE**, а значит по умолчанию «все права защищены». Telegram for macOS — GPLv2, у Loom в sparse-checkout лицензии не видно. Публичный форк без ясной лицензии юридически уязвим. | Выяснить лицензию у правообладателя (TelegramMessenger) или получить её явно. Форк на GitHub разрешён правилами GitHub (форки публичных репозиториев всегда публичны), но до ответа не распространяем сборки и держим производный от Dictator код только в GitHub-форке; код, полученный из GPL-частей, — только под GPLv2. | Лид |
 | B2 | **Нет Telegram-клиента под Linux/Windows** | P0 | Чат «AI Assistant» и исполнение 343 действий живут в Telegram for macOS (`LocalAgent` на `TelegramCore`, только Apple-платформы). | Три слоя: (1) бот-канал `TelegramBotRunner` как основной вход, он уже есть; (2) локальный чат в веб-UI поверх `/v1/message`; (3) новый процесс `tg-bridge` на TDLib, который говорит с ядром тем же протоколом, что `LocalAgentClient` (`/v1/actions/next`, `/v1/actions/result`, `/v1/confirm`, `/v1/status`). Ядро при этом почти не меняется. | Команда Telegram |
 | B3 | **Зависимость от инфраструктуры Telegram** | P0 | Golden-образы и appcast раздаются через канал обновлений Telegram и подписаны его ключом; `ServerlessDeployProxy` → `cloud.telegram.org`; Mini Apps на `tgcloud.ai`; `assets.fetch` через клиента Telegram. Форку это недоступно. | Свои ключи Ed25519, раздача образов через GitHub Releases или S3; tgcloud/Mini Apps отключить или заменить на свой туннель (cloudflared, есть плагин `tunnel`). | DevOps |
-| B4 | **Гипервизор** | P1 | `Virtualization.framework` есть только на macOS. Нужны vsock, virtiofs, NAT, балун памяти, консоль, корректная остановка, снапшоты диска. | Протокол `Hypervisor` в ядре; Linux — QEMU/KVM (`/dev/kvm`, `/dev/vhost-vsock` — пользователь должен быть в группе `kvm`); Windows — Hyper-V с hvsock (нужны Windows Pro/Enterprise и права администратора при установке). **WSL2 не изолирует агента:** по умолчанию в гостя смонтированы диски Windows (`/mnt/c`) и из гостя можно запускать `.exe` на хосте; отключается это в `/etc/wsl.conf` внутри гостя, который root агента может вернуть, а все WSL-дистрибутивы делят одну VM и ядро. Поэтому WSL2 допустим только как выключенный по умолчанию «слабый режим» для Windows Home с предупреждением в UI. | Команда VM |
+| B4 | **Гипервизор** | P1 | `Virtualization.framework` есть только на macOS. Нужны vsock, virtiofs, NAT, балун памяти, консоль, корректная остановка, снапшоты диска. | Протокол `Hypervisor` в ядре; Linux — QEMU/KVM (`/dev/kvm`, `/dev/vhost-vsock` — пользователь должен быть в группе `kvm`); Windows — тот же QEMU с ускорением WHPX: он работает в любом выпуске Windows 10/11, включая Home, а Hyper-V есть только в Pro, Enterprise и Education. Канал к гостю идёт через virtio-serial в именованный канал Windows, который может открыть только текущий пользователь (в QEMU под Windows нет vhost-vsock, а TCP-порт на localhost был бы открыт любому локальному процессу). Чтобы включить компонент «Платформа гипервизора Windows», один раз нужны права администратора. **WSL2 отвергнут:** по умолчанию в гостя смонтированы диски Windows (`/mnt/c`) и из гостя можно запускать `.exe` на хосте; отключается это в `/etc/wsl.conf` внутри гостя, который root агента может вернуть, а все WSL-дистрибутивы делят одну VM и ядро. | Команда VM |
 | B5 | **Образ под amd64** | P1 | Образ собирается только для arm64 на Apple Silicon (`dictator-arm64.raw.zst`), lock-файлы Python для Deep Memory тоже только для arm64. | Перенести `golden-build.sh` на Linux + QEMU, добавить amd64-локи, собирать в CI. Запасной путь (provision из `cloud.debian.org`) уже есть в коде. | Команда VM |
 | B6 | **Swift на Linux/Windows** | P1 | В коде **ноль** `#if os(...)`, он никогда не собирался вне macOS. `NSObject`-делегаты, `import Darwin`, `Security`, `Bundle.module`, `FoundationNetworking`. Таргет `HarnessObjC` содержит Objective-C (`@try/@catch` для NSException), а ObjC runtime на Linux нет; его используют только диктовка и «утка». | Этап «скомпилировать любой ценой»: заглушки под `#if os(macOS)`, затем слой абстракции платформы (PAL). Toolchain — Swift 6.x (официальные образы для Linux и Windows). | Команда Core |
 | B7 | **Модель безопасности слабее** | P1 | Нет аналога code signing для проверки клиента сокета; Secret Service доступен любому процессу того же пользователя; печать политик в Keychain нечем заменить один к одному. | `SO_PEERCRED` + allowlist бинарников по хэшу; сокет в `$XDG_RUNTIME_DIR` с 0600; токен сопряжения для UI и `tg-bridge`; честно описать в документации, от чего это не защищает. Опционально — запуск ядра отдельным системным пользователем. | Security |
@@ -133,9 +133,9 @@ Bot API (телефон) ◀── long poll ───────────�
 └──────────────┘             │ Hypervisor · SecretVault · PeerAuthenticator · AppPaths · Notifier · Updater ·           │
                              │ MediaProbe · SpeechToText · OCR · HotkeyService · TextInjector · AudioCapture ·          │
                              │ DesktopControl(agent-desktop) · HostScripts                                               │
-                             │   macOS impl (как сейчас)  │  Linux impl (QEMU, libsecret…)  │ Windows impl (Hyper-V, DPAPI…)│
+                             │   macOS impl (как сейчас)  │  Linux impl (QEMU, libsecret…)  │ Windows impl (WHPX, DPAPI…)   │
                              └────────────────────────────────────┬────────────────────────────────────────────────────┘
-                                                                  │ vsock (QEMU vhost-vsock) / hvsock (Hyper-V)
+                                                                  │ vsock (Linux) / virtio-serial через именованный канал (Windows)
                                                        ┌──────────▼──────────┐
                                                        │ Debian amd64 гость  │  без изменений: Hermes, harness_mcp.py
                                                        └─────────────────────┘
@@ -147,7 +147,7 @@ Bot API (телефон) ◀── long poll ───────────�
 2. **Ядро — демон `tribuned`**, CLI — `tribune` (systemd user service на Linux, служба или фоновый процесс на Windows); UI — отдельный процесс. На macOS всё остаётся как есть.
 3. **`tg-bridge` — отдельный процесс** с протоколом `LocalAgentClient`. Язык выбирает команда Telegram в первую неделю: Rust (`tdlib-rs`) или Python (`python-telegram`/`aiotdlib`). Рекомендация — Rust: та же сборка, что у `agent-desktop`, один бинарник.
 4. **Гипервизор на Linux — QEMU/KVM.** Cloud Hypervisor держим как вариант на будущее (его гибридный vsock через unix-сокет не требует прав на `/dev/vhost-vsock`).
-5. **Windows-VM — Hyper-V с hvsock**, потому что только он сохраняет изоляцию агента от хоста. WSL2 проще и работает на Windows Home, но не изолирует (см. B4), поэтому он — выключенный по умолчанию «слабый режим», а не основной путь.
+5. **Windows-VM — тот же QEMU с ускорением WHPX.** Он работает в любом выпуске Windows, переиспользует бэкенд Linux (WP3) и держит агента в настоящей VM. Hyper-V оставил бы за бортом Windows Home, а WSL2 не изолирует агента (см. B4). Бэкенд на Hyper-V можно добавить позже, если WHPX окажется слишком медленным.
 6. **Каталог Telegram-инструментов** получает флаг `platforms`; инструменты, которые `tg-bridge` ещё не умеет, не попадают в MCP-схемы.
 7. **Только x86_64.** Хосты на arm64 не планируются. Пользователи Asahi могут запустить оригинальный Dictator на macOS; у Raspberry Pi не хватает памяти и скорости диска для VM; в облачных ARM-серверах (Oracle Ampere, AWS Graviton) обычно нет вложенной виртуализации, то есть нет `/dev/kvm` для запуска VM; Windows на Snapdragon — ниша. Поддержка добавила бы CI на ARM и тесты к каждому релизу почти без пользователей. Код остаётся независимым от архитектуры (без зашитых имён образов и типов машин QEMU), поэтому порт на arm64 силами сообщества останется небольшой задачей, и такие PR приветствуются.
 
@@ -191,7 +191,7 @@ Bot API (телефон) ◀── long poll ───────────�
 | WP | Пакет | Без ИИ | С ИИ |
 |---|---|---:|---:|
 | W1 | Сборка ядра на Swift for Windows: WinSDK-сокеты, named pipes, `Process`, пути | 14 | 8 |
-| W2 | `Hypervisor` на Hyper-V: VM из VHDX, hvsock (`AF_HYPERV`, регистрация сервисов), NAT-коммутатор, жизненный цикл; WSL2 как «слабый режим» с предупреждением | 18 | 10 |
+| W2 | `Hypervisor` на Windows: бэкенд QEMU из WP3 с ускорением WHPX, virtio-serial через именованный канал вместо vsock, общая папка через 9p или канал (сначала спайк), включение «Платформы гипервизора Windows» | 18 | 10 |
 | W3 | DPAPI/Credential Manager, проверка клиента pipe | 5 | 3 |
 | W4 | Инсталлятор (MSIX или NSIS через Tauri), автозапуск, обновления | 5 | 3 |
 | W5 | Хостовые инструменты и `agent-desktop` windows | 7 | 4 |
@@ -223,7 +223,7 @@ Bot API (телефон) ◀── long poll ───────────�
 | **T — Telegram** | 1–2 | TDLib, Telegram API | WP6, WP7, WP7b |
 | **F — Frontend** | 1 | Tauri, TS/Svelte или React | WP8, WP14 |
 | **D — Desktop/DevOps** | 1 | Linux-десктоп, упаковка, CI | WP0 (CI), WP9, WP11, WP10 |
-| **W — Windows** | 1–2 | Windows, Hyper-V, Swift for Windows | W1–W6, с недели 2 |
+| **W — Windows** | 1–2 | Windows, QEMU/WHPX, Swift for Windows | W1–W6, с недели 2 |
 
 ---
 
@@ -279,7 +279,7 @@ Bot API (телефон) ◀── long poll ───────────�
 | C | Плагины (`plugins/*.md`) на Linux, отключение недоступных инструментов по флагу `platforms` | каталог честный |
 | D | WP11: AppImage + .deb + systemd user unit | пакет ставится и стартует |
 | S | Ревью IPC и секретов, модель угроз в документации | документ + исправленные находки |
-| W | W2: Hyper-V-бэкенд (VM из VHDX, hvsock-связь с гостем) | Hermes отвечает на Windows из CLI |
+| W | W2: бэкенд QEMU + WHPX (связь с гостем через именованный канал) | Hermes отвечает на Windows из CLI |
 
 **M3 (конец недели 3):** feature-complete Linux alpha: UI, бот, локальный чат, ~80 Telegram-действий с политиками, пакеты.
 
@@ -325,6 +325,7 @@ Bot API (телефон) ◀── long poll ───────────�
 | Праздники: при старте 7 декабря недели 3–4 приходятся на 24 декабря – 6 января | высокая | высокое | сдвинуть старт на январь или заранее спросить участников о доступности и считать недели 3–4 за половину |
 | Сюрпризы `FoundationNetworking` (стриминг SSE, WebSocket) | средняя | среднее | spike в неделю 1; запасной путь — AsyncHTTPClient |
 | Swift for Windows нестабилен для такого объёма | средняя | среднее | Windows — альфа, сроки не давят на Linux |
+| QEMU с WHPX медленнее или менее стабилен, чем KVM | средняя | среднее | замерить в спайке W2; запасной вариант — бэкенд Hyper-V для выпусков Pro |
 | Hermes или гостевые пакеты не собираются под amd64 | низкая | среднее | provision-путь из `cloud.debian.org` уже существует |
 
 ---

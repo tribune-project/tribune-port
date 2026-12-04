@@ -14,7 +14,7 @@ This document is for the people who will write the fork's code: how things work 
 - **The main problem is the Telegram client, not the core.** On macOS the agent's chat and the execution of 343 Telegram actions live inside a fork of Telegram for macOS (`LocalAgent`, 44k lines, plus `AIAssistantUI`, 25k lines, on `TelegramCore`/`Postbox`/AppKit). It does not exist for Linux and Windows and never will. We replace it with our own component.
 - **We do not port the GUI app.** `AgentHarnessApp` (30k lines of AppKit + TGUIKit) is rewritten as a web UI on top of the existing `/v1/*` API inside a Tauri shell: one codebase for Linux and Windows.
 - **Loom widgets and edits to Telegram's own screens are out of the MVP:** `LoomUI` (62k lines) is pure AppKit, and Telegram for macOS is what draws the widgets.
-- **What a month can realistically deliver:** a Linux beta (VM on QEMU/KVM, bot channel, local chat, a basic set of Telegram actions through TDLib, web UI, AppImage/.deb). That is about 92 person-days with AI, so 5 active contributors for 4 weeks. Windows in the same month is a core alpha with a Hyper-V VM, given two dedicated contributors. Full parity with macOS takes 2–3 months.
+- **What a month can realistically deliver:** a Linux beta (VM on QEMU/KVM, bot channel, local chat, a basic set of Telegram actions through TDLib, web UI, AppImage/.deb). That is about 92 person-days with AI, so 5 active contributors for 4 weeks. Windows in the same month is a core alpha with a QEMU VM accelerated by WHPX, given two dedicated contributors. Full parity with macOS takes 2–3 months.
 
 ---
 
@@ -76,8 +76,8 @@ Bot API (phone) ◀── long poll ──────────────�
 
 | Subsystem | Main files | On macOS | Linux replacement | Windows replacement | Difficulty |
 |---|---|---|---|---|---|
-| Hypervisor | `HarnessVirtualMachine.swift` (233), `Harness+Computer.swift`, `VMStorage.swift`, `Harness+DiskCopies.swift` | Virtualization.framework, EFI, virtio-vsock/fs/net, APFS clones | QEMU/KVM (`vhost-vsock-pci`, virtiofsd, passt/slirp, QMP), qcow2 backing files or reflink | Hyper-V + hvsock (`AF_HYPERV`); WSL2 only as a clearly labelled "weak mode", see B4 | High |
-| Guest image | `ImageStore.swift`, `GoldenBuilder.swift`, `scripts/golden*` | Debian arm64 raw, built on Apple Silicon | Debian amd64 only, built in Linux CI | the same amd64 image as VHDX | Medium |
+| Hypervisor | `HarnessVirtualMachine.swift` (233), `Harness+Computer.swift`, `VMStorage.swift`, `Harness+DiskCopies.swift` | Virtualization.framework, EFI, virtio-vsock/fs/net, APFS clones | QEMU/KVM (`vhost-vsock-pci`, virtiofsd, passt/slirp, QMP), qcow2 backing files or reflink | the same QEMU with WHPX acceleration (every Windows edition); virtio-serial to a named pipe instead of vsock; 9p or file transfer over the channel instead of virtiofs | High |
+| Guest image | `ImageStore.swift`, `GoldenBuilder.swift`, `scripts/golden*` | Debian arm64 raw, built on Apple Silicon | Debian amd64 only, built in Linux CI | the same amd64 image | Medium |
 | Secrets and seals | `SecretStore.swift`, `StateSeal.swift`, `PairingSeal.swift`, `Harness+Credentials.swift` | Keychain with ACLs | Secret Service (libsecret) with an encrypted file fallback | DPAPI / Credential Manager | Medium |
 | Socket client check | `ClientPeer.swift`, `ClientServer.swift` | `SecCode`, audit token | `SO_PEERCRED` → `/proc/<pid>/exe` → hash or path allowlist | named pipe + `GetNamedPipeClientProcessId` + Authenticode | Medium |
 | Sockets, processes | `UnixSocketClient.swift`, `ProxyServer.swift`, `GuestGuardian.swift` and others (`import Darwin`) | Darwin, kqueue | Glibc, epoll/Dispatch | WinSDK, AF_UNIX (Win10 1803+) or named pipes | Low (Linux) / Medium (Win) |
@@ -106,7 +106,7 @@ Priority: **P0** — without a solution the fork cannot start or makes no sense;
 | B1 | **License** | P0 | The Dictator repository has **no LICENSE file**, which by default means "all rights reserved". Telegram for macOS is GPLv2; no license is visible for Loom. A public fork without a clear license is legally exposed. | Ask the rights holder (TelegramMessenger) for a license or explicit permission. Forking on GitHub is allowed by GitHub's terms (forks of public repositories are always public), but until we hear back we do not distribute builds and keep Dictator-derived code only in the GitHub fork; code taken from GPL parts stays GPLv2. | Lead |
 | B2 | **No Telegram client for Linux/Windows** | P0 | The "AI Assistant" chat and the 343 actions live in Telegram for macOS (`LocalAgent` on `TelegramCore`, Apple platforms only). | Three layers: (1) the bot channel `TelegramBotRunner` as the main entry point, which already exists; (2) a local chat in the web UI on top of `/v1/message`; (3) a new process, `tg-bridge`, on TDLib, which talks to the core with the same protocol as `LocalAgentClient` (`/v1/actions/next`, `/v1/actions/result`, `/v1/confirm`, `/v1/status`). The core barely changes. | Telegram team |
 | B3 | **Dependence on Telegram's infrastructure** | P0 | Golden images and the appcast are delivered through Telegram's update channel and signed with its key; `ServerlessDeployProxy` → `cloud.telegram.org`; Mini Apps on `tgcloud.ai`; `assets.fetch` through the Telegram client. None of this is available to a fork. | Our own Ed25519 keys, images delivered through GitHub Releases or S3; tgcloud/Mini Apps disabled or replaced by our own tunnel (cloudflared; there is a `tunnel` plugin). | DevOps |
-| B4 | **Hypervisor** | P1 | `Virtualization.framework` exists only on macOS. We need vsock, virtiofs, NAT, a memory balloon, a console, clean shutdown and disk snapshots. | A `Hypervisor` protocol in the core; Linux uses QEMU/KVM (`/dev/kvm`, `/dev/vhost-vsock`; the user must be in the `kvm` group); Windows uses Hyper-V with hvsock (needs Windows Pro/Enterprise and admin rights at install time). **WSL2 does not isolate the agent:** by default the guest mounts the Windows drives (`/mnt/c`) and can run `.exe` files on the host. Turning that off happens in `/etc/wsl.conf` inside the guest, which the agent's root can undo, and all WSL distributions share one VM and kernel. So WSL2 is acceptable only as an off-by-default "weak mode" for Windows Home, with a warning in the UI. | VM team |
+| B4 | **Hypervisor** | P1 | `Virtualization.framework` exists only on macOS. We need vsock, virtiofs, NAT, a memory balloon, a console, clean shutdown and disk snapshots. | A `Hypervisor` protocol in the core; Linux uses QEMU/KVM (`/dev/kvm`, `/dev/vhost-vsock`; the user must be in the `kvm` group); Windows uses the same QEMU with WHPX acceleration: it works on every Windows 10/11 edition, Home included, while Hyper-V exists only in Pro, Enterprise and Education. The guest channel goes over virtio-serial to a Windows named pipe that only the current user can open (QEMU on Windows has no vhost-vsock, and a localhost TCP port would be open to every local process). Enabling the Windows Hypervisor Platform feature needs admin rights once. **WSL2 is rejected:** by default the guest mounts the Windows drives (`/mnt/c`) and can run `.exe` files on the host; turning that off happens in `/etc/wsl.conf` inside the guest, which the agent's root can undo, and all WSL distributions share one VM and kernel. | VM team |
 | B5 | **amd64 image** | P1 | The image is built only for arm64 on Apple Silicon (`dictator-arm64.raw.zst`), and the Deep Memory Python lock files are arm64 only. | Move `golden-build.sh` to Linux + QEMU, add amd64 locks, build in CI. The fallback (provisioning from `cloud.debian.org`) already exists in the code. | VM team |
 | B6 | **Swift on Linux/Windows** | P1 | The code has **zero** `#if os(...)`: it has never been built outside macOS. `NSObject` delegates, `import Darwin`, `Security`, `Bundle.module`, `FoundationNetworking`. The `HarnessObjC` target contains Objective-C (`@try/@catch` for NSException), and Linux has no ObjC runtime; only dictation and the "duck" use it. | A "compile at any cost" phase: stubs under `#if os(macOS)`, then the platform abstraction layer (PAL). Toolchain: Swift 6.x (official images for Linux and Windows). | Core team |
 | B7 | **A weaker security model** | P1 | There is no code-signing equivalent for checking the socket client; Secret Service is readable by any process of the same user; the Keychain seal for policies has no one-to-one replacement. | `SO_PEERCRED` + an allowlist of binaries by hash; the socket in `$XDG_RUNTIME_DIR` with mode 0600; a pairing token for the UI and `tg-bridge`; document honestly what this does not protect against. Optionally run the core as a separate system user. | Security |
@@ -133,9 +133,9 @@ Priority: **P0** — without a solution the fork cannot start or makes no sense;
 └──────────────┘             │ Hypervisor · SecretVault · PeerAuthenticator · AppPaths · Notifier · Updater ·           │
                              │ MediaProbe · SpeechToText · OCR · HotkeyService · TextInjector · AudioCapture ·          │
                              │ DesktopControl(agent-desktop) · HostScripts                                               │
-                             │   macOS impl (as today)    │  Linux impl (QEMU, libsecret…)  │ Windows impl (Hyper-V, DPAPI…)│
+                             │   macOS impl (as today)    │  Linux impl (QEMU, libsecret…)  │ Windows impl (WHPX, DPAPI…)   │
                              └────────────────────────────────────┬────────────────────────────────────────────────────┘
-                                                                  │ vsock (QEMU vhost-vsock) / hvsock (Hyper-V)
+                                                                  │ vsock (Linux) / virtio-serial over a named pipe (Windows)
                                                        ┌──────────▼──────────┐
                                                        │ Debian amd64 guest  │  unchanged: Hermes, harness_mcp.py
                                                        └─────────────────────┘
@@ -147,7 +147,7 @@ Decisions we take now and do not reopen:
 2. **The core is a daemon, `tribuned`**, and the CLI is `tribune` (a systemd user service on Linux, a service or background process on Windows); the UI is a separate process. On macOS nothing changes.
 3. **`tg-bridge` is a separate process** speaking the `LocalAgentClient` protocol. The Telegram team picks the language in week 1: Rust (`tdlib-rs`) or Python (`python-telegram`/`aiotdlib`). Recommendation: Rust, which shares the build with `agent-desktop` and ships as one binary.
 4. **The Linux hypervisor is QEMU/KVM.** Cloud Hypervisor stays an option for later (its hybrid vsock over a unix socket needs no access to `/dev/vhost-vsock`).
-5. **The Windows VM is Hyper-V with hvsock**, because only it keeps the agent isolated from the host. WSL2 is simpler and works on Windows Home but does not isolate (see B4), so it is an off-by-default "weak mode", not the main path.
+5. **The Windows VM is the same QEMU, accelerated by WHPX.** It works on every Windows edition, reuses the Linux backend (WP3) and keeps the agent in a real VM. Hyper-V would leave out Windows Home, and WSL2 does not isolate the agent (see B4). A Hyper-V backend can come later if WHPX proves too slow.
 6. **The Telegram tool catalog gets a `platforms` flag**; tools that `tg-bridge` cannot run yet stay out of the MCP schemas.
 7. **x86_64 only.** arm64 hosts are not planned. Asahi users can run upstream Dictator on macOS; a Raspberry Pi lacks the memory and disk speed for the VM; cloud ARM servers (Oracle Ampere, AWS Graviton) usually have no nested virtualization, so there is no `/dev/kvm` to run the VM; Windows on Snapdragon is a niche. Supporting it would add an ARM CI and tests to every release for almost no users. The code stays architecture-neutral (no hard-coded image names or QEMU machine types), so a community arm64 port remains a small task, and such PRs are welcome.
 
@@ -191,7 +191,7 @@ Estimates are in **person-days (pd)**. "Without AI" is an experienced developer 
 | WP | Package | Without AI | With AI |
 |---|---|---:|---:|
 | W1 | Core on Swift for Windows: WinSDK sockets, named pipes, `Process`, paths | 14 | 8 |
-| W2 | `Hypervisor` on Hyper-V: VM from VHDX, hvsock (`AF_HYPERV`, service registration), NAT switch, lifecycle; WSL2 as a "weak mode" with a warning | 18 | 10 |
+| W2 | `Hypervisor` on Windows: the QEMU backend from WP3 with WHPX acceleration, virtio-serial over a named pipe instead of vsock, the shared folder through 9p or the channel (spike first), enabling the Windows Hypervisor Platform feature | 18 | 10 |
 | W3 | DPAPI/Credential Manager, pipe client checks | 5 | 3 |
 | W4 | Installer (MSIX or NSIS through Tauri), autostart, updates | 5 | 3 |
 | W5 | Host tools and `agent-desktop` windows | 7 | 4 |
@@ -223,7 +223,7 @@ There are no names yet, so these are roles. The Linux MVP needs at least 5 peopl
 | **T — Telegram** | 1–2 | TDLib, Telegram API | WP6, WP7, WP7b |
 | **F — Frontend** | 1 | Tauri, TS/Svelte or React | WP8, WP14 |
 | **D — Desktop/DevOps** | 1 | Linux desktop, packaging, CI | WP0 (CI), WP9, WP11, WP10 |
-| **W — Windows** | 1–2 | Windows, Hyper-V, Swift for Windows | W1–W6, from week 2 |
+| **W — Windows** | 1–2 | Windows, QEMU/WHPX, Swift for Windows | W1–W6, from week 2 |
 
 ---
 
@@ -279,7 +279,7 @@ Week 0 is preparation (2–3 days before the start). Weeks 1–4 are development
 | C | Plugins (`plugins/*.md`) on Linux, unavailable tools hidden by the `platforms` flag | an honest catalog |
 | D | WP11: AppImage + .deb + systemd user unit | the package installs and starts |
 | S | Review of IPC and secrets, threat model in the docs | document + fixed findings |
-| W | W2: Hyper-V backend (VM from VHDX, hvsock link to the guest) | Hermes answers on Windows from the CLI |
+| W | W2: QEMU + WHPX backend (named-pipe link to the guest) | Hermes answers on Windows from the CLI |
 
 **M3 (end of week 3):** feature-complete Linux alpha: UI, bot, local chat, ~80 Telegram actions with policies, packages.
 
@@ -325,6 +325,7 @@ Week 0 is preparation (2–3 days before the start). Weeks 1–4 are development
 | Holidays: with a 7 December start, weeks 3–4 fall on 24 December – 6 January | high | high | move the start to January, or ask contributors about availability up front and count weeks 3–4 as half weeks |
 | Surprises in `FoundationNetworking` (SSE streaming, WebSocket) | medium | medium | a spike in week 1; fallback: AsyncHTTPClient |
 | Swift for Windows is unstable at this scale | medium | medium | Windows is an alpha; its schedule does not pressure Linux |
+| QEMU with WHPX is slower or less stable than KVM | medium | medium | measure it in the W2 spike; a Hyper-V backend for Pro editions as the fallback |
 | Hermes or guest packages do not build for amd64 | low | medium | the provisioning path from `cloud.debian.org` already exists |
 
 ---

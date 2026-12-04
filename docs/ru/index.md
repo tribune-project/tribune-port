@@ -15,7 +15,7 @@ Tribune — порт [Dictator](https://github.com/TelegramMessenger/Dictator), 
 ## Зачем Tribune
 
 - **Личный ИИ-агент в Telegram**: доступен из любого приложения Telegram через вашего бота или из локального окна чата.
-- **Настоящая изоляция:** QEMU/KVM на Linux, Hyper-V на Windows. До компьютера агент достаёт только через узкие проверяемые каналы.
+- **Настоящая изоляция:** QEMU с KVM на Linux, QEMU с WHPX на Windows. До компьютера агент достаёт только через узкие проверяемые каналы.
 - **API-ключ остаётся на хосте.** Прокси добавляет его к запросам и следит за лимитами.
 - **Разрешения под вашим контролем:** «Разрешить», «Спросить» или «Никогда» для каждого действия в Telegram.
 - **Любая модель:** OpenRouter, Anthropic, OpenAI, подписка ChatGPT или локальная модель.
@@ -27,4 +27,4 @@ Tribune — порт [Dictator](https://github.com/TelegramMessenger/Dictator), 
 
 ## Помогите сделать его
 
-Нужны навыки Swift, QEMU/KVM, TDLib, Tauri/TypeScript, упаковки для Linux и Windows/Hyper-V. Начните с [гайда для участников](https://github.com/tribune-project/tribune-port/blob/main/CONTRIBUTING.ru.md) и возьмите [good first issue](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue).
+Нужны навыки Swift, QEMU/KVM, TDLib, Tauri/TypeScript, упаковки для Linux и Windows/QEMU. Начните с [гайда для участников](https://github.com/tribune-project/tribune-port/blob/main/CONTRIBUTING.ru.md) и возьмите [good first issue](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue).
