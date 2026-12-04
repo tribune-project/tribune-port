@@ -1,9 +1,9 @@
 <div align="center">
 
-<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tribune-wordmark-reversed.svg"><img src="brand/tribune-wordmark.svg" alt="Tribune" width="360"></picture></h1>
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tribune-wordmark-reversed.svg"><img src="brand/tribune-wordmark.svg" alt="Tribune: Telegram Dictator для Linux и Windows" width="360"></picture></h1>
 
-**Открытый self-hosted ИИ-агент для Telegram на Linux и Windows.**
-Порт [Dictator](https://github.com/TelegramMessenger/Dictator), который делает сообщество: агент работает в изолированной виртуальной машине, читает и действует в вашем Telegram только в рамках заданных вами разрешений и никогда не видит ваш API-ключ модели.
+**Telegram Dictator для Linux и Windows.** Открытый self-hosted ИИ-агент для Telegram.
+Порт [Dictator](https://github.com/TelegramMessenger/Dictator) от Telegram, который делает сообщество: агент работает в изолированной виртуальной машине, читает и действует в вашем Telegram только в рамках заданных вами разрешений и никогда не видит ваш API-ключ модели.
 
 [English](README.md) · **Русский**
 
@@ -21,7 +21,7 @@
 
 ## Что такое Tribune?
 
-Dictator — ИИ-ассистент, который команда Telegram делает для **Telegram for macOS**. Он запускает полноценного ИИ-агента ([Hermes Agent](https://github.com/NousResearch/hermes-agent)) в отдельной Linux-VM на Mac и подключает его к Telegram. Там агент читает, ищет, готовит и отправляет сообщения, выполняет фоновые задачи, использует плагины и помнит контекст — всегда в рамках ваших правил.
+**Telegram Dictator** (Телеграм Диктатор) — ИИ-ассистент, который команда Telegram делает для **Telegram for macOS**. Он запускает полноценного ИИ-агента ([Hermes Agent](https://github.com/NousResearch/hermes-agent)) в отдельной Linux-VM на Mac и подключает его к Telegram. Там агент читает, ищет, готовит и отправляет сообщения, выполняет фоновые задачи, использует плагины и помнит контекст — всегда в рамках ваших правил.
 
 Он существует только для macOS, и для других десктопов ничего похожего не планируется. **Tribune переносит его на Linux и Windows.**
 
@@ -158,6 +158,12 @@ xychart-beta
 
 ## Вопросы и ответы
 
+**Tribune — это Telegram Dictator для Linux и Windows?**
+Это порт Telegram Dictator, ИИ-агента из Telegram for macOS, на Linux и Windows, который делает сообщество. Устройство то же (агент в изолированной VM, прокси на хосте хранит ваш API-ключ, правила «Разрешить / Спросить / Никогда»), но Telegram его не делает и не одобряет.
+
+**Как запустить Telegram Dictator на Linux или Windows уже сейчас?**
+Пока никак: Tribune в стадии pre-alpha. Следите за репозиторием, чтобы не пропустить первую бету для Linux, или помогите её сделать (см. [Как помочь](#как-помочь)).
+
 **Это официальный продукт Telegram?**
 Нет. Tribune — независимый проект сообщества. Оригинальный Dictator принадлежит его авторам.
 
@@ -177,4 +183,4 @@ Dictator нужен фреймворк виртуализации Apple и Teleg
 
 [Apache-2.0](LICENSE) для кода и документации в этом репозитории. У апстрим-проектов свои лицензии.
 
-<sub>Ключевые слова: ИИ-ассистент Telegram для Linux, ИИ-агент Telegram для Windows, self-hosted ИИ-агент, открытый Telegram-бот с LLM, Hermes Agent, MCP-инструменты, TDLib, песочница QEMU/KVM, порт Dictator.</sub>
+<sub>Ключевые слова: Telegram Dictator, Телеграм Диктатор, Telegram Dictator для Linux, Telegram Dictator для Windows, ИИ-ассистент Telegram для Linux, ИИ-агент Telegram для Windows, self-hosted ИИ-агент, открытый Telegram-бот с LLM, Hermes Agent, MCP-инструменты, TDLib, песочница QEMU/KVM, порт Dictator.</sub>

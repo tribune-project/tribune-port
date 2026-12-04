@@ -1,11 +1,11 @@
 ---
-title: Tribune — открытый ИИ-агент для Telegram на Linux и Windows
-description: Tribune — порт Dictator, self-hosted ИИ-агента для Telegram в изолированной VM, на Linux и Windows силами сообщества.
+title: Tribune — Telegram Dictator для Linux и Windows
+description: Tribune — Telegram Dictator для Linux и Windows, порт Dictator, self-hosted ИИ-агента для Telegram в изолированной VM, на Linux и Windows силами сообщества.
 ---
 
 # Tribune
 
-**Открытый self-hosted ИИ-агент для Telegram на Linux и Windows.**
+**Telegram Dictator для Linux и Windows: открытый self-hosted ИИ-агент для Telegram.**
 
 Tribune — порт [Dictator](https://github.com/TelegramMessenger/Dictator), ИИ-ассистента, который команда Telegram делает для Telegram for macOS. Порт делает сообщество. Агент работает в изолированной виртуальной машине, читает и действует в вашем Telegram только в рамках заданных вами разрешений и никогда не видит ваш API-ключ модели.
 
