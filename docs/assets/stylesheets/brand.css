@@ -1,10 +1,15 @@
 :root {
-  --md-primary-fg-color: #0E1020;
-  --md-primary-fg-color--light: #14152B;
-  --md-primary-fg-color--dark: #0E1020;
-  --md-accent-fg-color: #D49B2C;
+  --md-primary-fg-color: #161617;
+  --md-primary-fg-color--light: #1C1C1E;
+  --md-primary-fg-color--dark: #0F0F10;
+  --md-accent-fg-color: #E3A535;
 }
 [data-md-color-scheme="slate"] {
-  --md-default-bg-color: #0E1020;
-  --md-typeset-a-color: #D49B2C;
+  --md-default-bg-color: #0F0F10;
+  --md-default-fg-color: #EDEDEC;
+  --md-default-fg-color--light: #A1A1A6;
+  --md-default-fg-color--lighter: #6E6E73;
+  --md-typeset-a-color: #E3A535;
+  --md-code-bg-color: #161617;
 }
+.md-header, .md-tabs { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08); }

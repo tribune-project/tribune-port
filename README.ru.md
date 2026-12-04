@@ -17,6 +17,8 @@
 > **Статус: pre-alpha, устанавливать пока нечего.** Порт в работе, мы ищем участников.
 > Tribune — проект сообщества. Он **не связан с Telegram, не одобрен и не поддерживается им**.
 
+<p align="center"><img src="brand/hero.png" alt="Tribune держит сообщение, которое агент хочет отправить от вашего имени, пока вы его не разрешите" width="100%"></p>
+
 ## Что такое Tribune?
 
 Dictator — ИИ-ассистент, который команда Telegram делает для **Telegram for macOS**. Он запускает полноценного ИИ-агента ([Hermes Agent](https://github.com/NousResearch/hermes-agent)) в отдельной Linux-VM на Mac и подключает его к Telegram. Там агент читает, ищет, готовит и отправляет сообщения, выполняет фоновые задачи, использует плагины и помнит контекст — всегда в рамках ваших правил.
@@ -36,6 +38,7 @@ Dictator — ИИ-ассистент, который команда Telegram д�
 ## Как это устроено
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "primaryColor": "#1C1C1E", "primaryTextColor": "#EDEDEC", "primaryBorderColor": "#3A3A3E", "lineColor": "#8E8E93", "clusterBkg": "#141415", "clusterBorder": "#2C2C2E", "titleColor": "#A1A1A6", "edgeLabelBackground": "#1C1C1E", "textColor": "#EDEDEC"}}}%%
 flowchart LR
     subgraph Вы
         TG[Telegram на любом устройстве<br/>через вашего бота]
@@ -52,6 +55,7 @@ flowchart LR
     UI <--> D
     B <--> D
     D <-->|только vsock / hvsock| H
+    style VM stroke:#E3A535,stroke-width:1.5px
     D -->|добавляет API-ключ| M[(Провайдер модели)]
 ```
 
@@ -62,6 +66,7 @@ flowchart LR
 Цель — **Linux beta примерно за месяц** при пяти активных участниках и параллельно альфа под Windows.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "primaryColor": "#2A2A2D", "primaryTextColor": "#EDEDEC", "primaryBorderColor": "#3A3A3E", "lineColor": "#8E8E93", "textColor": "#8E8E93", "titleColor": "#8E8E93", "sectionBkgColor": "#8E8E93", "altSectionBkgColor": "#8E8E93", "sectionBkgColor2": "#8E8E93", "taskBkgColor": "#3A3A3E", "taskBorderColor": "#3A3A3E", "taskTextColor": "#EDEDEC", "taskTextLightColor": "#EDEDEC", "taskTextDarkColor": "#EDEDEC", "taskTextOutsideColor": "#8E8E93", "critBkgColor": "#E3A535", "critBorderColor": "#E3A535", "activeTaskBkgColor": "#E3A535", "activeTaskBorderColor": "#E3A535", "doneTaskBkgColor": "#5A5A5E", "doneTaskBorderColor": "#5A5A5E", "gridColor": "#8E8E93", "todayLineColor": "#E3A535"}}}%%
 gantt
     title Путь к Tribune v0.1 (Linux beta)
     dateFormat YYYY-MM-DD
@@ -72,19 +77,19 @@ gantt
     Ядро собирается на Linux (WP1, WP2)       :wp1, after w0, 7d
     QEMU/KVM запускает VM, vsock (WP3)        :wp3, after w0, 7d
     Секреты и проверка клиентов (WP5)         :wp5, after w0, 7d
-    M1 · агент отвечает из VM                 :milestone, m1, after wp1, 0d
+    M1 · агент отвечает из VM                 :milestone, crit, m1, after wp1, 0d
     section Неделя 2 · Первое сообщение
     Установка VM, бот-канал (WP4, WP6)        :wp4, after m1, 7d
     tg-bridge читает Telegram (WP7)           :wp7a, after m1, 7d
-    M2 · бот отвечает на чистом Linux         :milestone, m2, after wp4, 0d
+    M2 · бот отвечает на чистом Linux         :milestone, crit, m2, after wp4, 0d
     section Неделя 3 · Функции
     tg-bridge пишет с подтверждением (WP7)    :wp7b, after m2, 7d
     Desktop UI и локальный чат (WP8)          :wp8, after m2, 7d
     Пакеты AppImage, .deb (WP11)              :wp11, after m2, 7d
-    M3 · Linux alpha                          :milestone, m3, after wp8, 0d
+    M3 · Linux alpha                          :milestone, crit, m3, after wp8, 0d
     section Неделя 4 · Релиз
     Стабилизация, аудит, документация         :rel, after m3, 7d
-    M4 · v0.1.0-beta                          :milestone, m4, after rel, 0d
+    M4 · v0.1.0-beta                          :milestone, crit, m4, after rel, 0d
     section Windows
     Ядро на Windows (W1)                      :win1, after m1, 7d
     Бэкенд Hyper-V (W2)                       :win2, after win1, 7d
@@ -107,16 +112,28 @@ gantt
 Linux MVP: выполнено **0 из 92** человеко-дней (0%) · открытых задач: 96
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
 xychart-beta
-  title "Прогресс по пакетам работ, % выполненных человеко-дней"
-  x-axis ["WP0", "WP1", "WP2", "WP3", "WP4", "WP5", "WP6", "WP7", "WP8", "WP9", "WP11", "WP12", "WP13", "WP7b", "WP10", "WP14", "WP15", "W1", "W2", "W3", "W4", "W5", "W6"]
+  title "Linux MVP по пакетам работ, % выполненных человеко-дней"
+  x-axis ["WP0", "WP1", "WP2", "WP3", "WP4", "WP5", "WP6", "WP7", "WP8", "WP9", "WP11", "WP12", "WP13"]
   y-axis "%" 0 --> 100
-  bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+```
+
+После MVP: выполнено 0% · Windows: выполнено 0%
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
+xychart-beta
+  title "Burndown Linux MVP, осталось человеко-дней"
+  x-axis ["12-03", "12-04"]
+  y-axis "pd" 0 --> 92
+  line [92, 92]
 ```
 
 Ветка порта отстаёт от апстрима на **0** коммитов
 
-<sub>Обновлено автоматически 2026-12-03</sub>
+<sub>Обновлено автоматически 2026-12-04</sub>
 <!-- status:end -->
 
 ## Как помочь

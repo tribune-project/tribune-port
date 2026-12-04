@@ -17,11 +17,16 @@ WORK_PACKAGES = ["WP0", "WP1", "WP2", "WP3", "WP4", "WP5", "WP6", "WP7", "WP8", 
 MVP = set(WORK_PACKAGES[:13])
 PACKAGE_FIELD = re.compile(r"###\s*Work package[^\n]*\n+\s*(W[P]?[0-9]+b?)\b", re.IGNORECASE)
 ESTIMATE = re.compile(r"###\s*Estimate[^\n]*\n+\s*([0-9]+(?:[.,][0-9]+)?)", re.IGNORECASE)
+XY_THEME = ('%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {'
+            '"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", '
+            '"xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", '
+            '"xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BURNDOWN = os.path.join(ROOT, "data", "burndown.csv")
 TEXT = {
     "en": {
-        "progress": "Work package progress, % of estimated person-days done",
+        "progress": "Linux MVP by work package, % of estimated person-days done",
+        "later": "After the MVP: {post:.0f}% done · Windows: {win:.0f}% done",
         "burndown": "Linux MVP burndown, person-days left",
         "lag": "Port branch is **{n}** upstream commits behind",
         "updated": "Updated automatically on {date}",
@@ -29,7 +34,8 @@ TEXT = {
         "empty": "No tasks on the board yet.",
     },
     "ru": {
-        "progress": "Прогресс по пакетам работ, % выполненных человеко-дней",
+        "progress": "Linux MVP по пакетам работ, % выполненных человеко-дней",
+        "later": "После MVP: выполнено {post:.0f}% · Windows: выполнено {win:.0f}%",
         "burndown": "Burndown Linux MVP, осталось человеко-дней",
         "lag": "Ветка порта отстаёт от апстрима на **{n}** коммитов",
         "updated": "Обновлено автоматически {date}",
@@ -112,16 +118,19 @@ def render(lang, totals, burndown, lag, today):
     if totals:
         pct = 100 * mvp_done / mvp_total if mvp_total else 0
         lines.append(text["summary"].format(done=mvp_done, total=mvp_total, pct=pct, open=open_tasks))
-        packages = [p for p in WORK_PACKAGES if p in totals]
+        packages = [p for p in WORK_PACKAGES if p in totals and p in MVP]
         values = [round(100 * totals[p]["done"] / totals[p]["total"]) if totals[p]["total"] else 0 for p in packages]
-        lines += ["", "```mermaid", "xychart-beta", f'  title "{text["progress"]}"',
+        lines += ["", "```mermaid", XY_THEME, "xychart-beta", f'  title "{text["progress"]}"',
                   f"  x-axis [{', '.join(chr(34) + p + chr(34) for p in packages)}]", '  y-axis "%" 0 --> 100',
                   f"  bar [{', '.join(str(v) for v in values)}]", "```"]
+        share = lambda keys: 100 * sum(totals[k]["done"] for k in keys) / (sum(totals[k]["total"] for k in keys) or 1)
+        later = [k for k in totals if k not in MVP]
+        lines += ["", text["later"].format(post=share([k for k in later if k.startswith("WP")]), win=share([k for k in later if not k.startswith("WP")]))]
     else:
         lines.append(text["empty"])
     if len(burndown) > 1:
         top = max(float(row[1]) for row in burndown) or 1
-        lines += ["", "```mermaid", "xychart-beta", f'  title "{text["burndown"]}"',
+        lines += ["", "```mermaid", XY_THEME, "xychart-beta", f'  title "{text["burndown"]}"',
                   f"  x-axis [{', '.join(chr(34) + row[0][5:] + chr(34) for row in burndown)}]", f'  y-axis "pd" 0 --> {top:g}',
                   f"  line [{', '.join(row[1] for row in burndown)}]", "```"]
     if lag is not None:

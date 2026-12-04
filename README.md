@@ -17,6 +17,8 @@ A community port of [Dictator](https://github.com/TelegramMessenger/Dictator): t
 > **Status: pre-alpha, nothing to install yet.** We are porting now and looking for contributors.
 > Tribune is a community project. It is **not affiliated with, endorsed by or supported by Telegram**.
 
+<p align="center"><img src="brand/hero.png" alt="Tribune holds a message the agent wants to send as you until you allow it" width="100%"></p>
+
 ## What is Tribune?
 
 Dictator is an AI assistant that Telegram's team builds for **Telegram for macOS**. It runs a full AI agent ([Hermes Agent](https://github.com/NousResearch/hermes-agent)) inside a private Linux VM on your Mac and connects it to Telegram, where it can read, search, draft and send messages, run background tasks, use plugins and remember context, always within the rules you set.
@@ -36,6 +38,7 @@ What you get once the port lands:
 ## How it works
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "primaryColor": "#1C1C1E", "primaryTextColor": "#EDEDEC", "primaryBorderColor": "#3A3A3E", "lineColor": "#8E8E93", "clusterBkg": "#141415", "clusterBorder": "#2C2C2E", "titleColor": "#A1A1A6", "edgeLabelBackground": "#1C1C1E", "textColor": "#EDEDEC"}}}%%
 flowchart LR
     subgraph You
         TG[Telegram on any device<br/>via your bot]
@@ -52,6 +55,7 @@ flowchart LR
     UI <--> D
     B <--> D
     D <-->|vsock / hvsock only| H
+    style VM stroke:#E3A535,stroke-width:1.5px
     D -->|adds API key| M[(Model provider)]
 ```
 
@@ -62,6 +66,7 @@ The core (`HarnessCore`, ~87k lines of Swift) is mostly portable: about 80% of i
 The target is a **Linux beta in about a month** with five active contributors, and a Windows alpha alongside it.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "primaryColor": "#2A2A2D", "primaryTextColor": "#EDEDEC", "primaryBorderColor": "#3A3A3E", "lineColor": "#8E8E93", "textColor": "#8E8E93", "titleColor": "#8E8E93", "sectionBkgColor": "#8E8E93", "altSectionBkgColor": "#8E8E93", "sectionBkgColor2": "#8E8E93", "taskBkgColor": "#3A3A3E", "taskBorderColor": "#3A3A3E", "taskTextColor": "#EDEDEC", "taskTextLightColor": "#EDEDEC", "taskTextDarkColor": "#EDEDEC", "taskTextOutsideColor": "#8E8E93", "critBkgColor": "#E3A535", "critBorderColor": "#E3A535", "activeTaskBkgColor": "#E3A535", "activeTaskBorderColor": "#E3A535", "doneTaskBkgColor": "#5A5A5E", "doneTaskBorderColor": "#5A5A5E", "gridColor": "#8E8E93", "todayLineColor": "#E3A535"}}}%%
 gantt
     title Road to Tribune v0.1 (Linux beta)
     dateFormat YYYY-MM-DD
@@ -72,19 +77,19 @@ gantt
     Core builds on Linux (WP1, WP2)           :wp1, after w0, 7d
     QEMU/KVM boots the VM, vsock (WP3)        :wp3, after w0, 7d
     Secrets and peer checks (WP5)             :wp5, after w0, 7d
-    M1 · agent answers from the VM            :milestone, m1, after wp1, 0d
+    M1 · agent answers from the VM            :milestone, crit, m1, after wp1, 0d
     section Week 2 · First message
     Provisioning, bot channel (WP4, WP6)      :wp4, after m1, 7d
     tg-bridge reads Telegram (WP7)            :wp7a, after m1, 7d
-    M2 · bot replies on clean Linux           :milestone, m2, after wp4, 0d
+    M2 · bot replies on clean Linux           :milestone, crit, m2, after wp4, 0d
     section Week 3 · Features
     tg-bridge writes with approvals (WP7)     :wp7b, after m2, 7d
     Desktop UI and local chat (WP8)           :wp8, after m2, 7d
-    Packages: AppImage, .deb (WP11)           :wp11, after m2, 7d
-    M3 · Linux alpha                          :milestone, m3, after wp8, 0d
+    AppImage and .deb packages (WP11)         :wp11, after m2, 7d
+    M3 · Linux alpha                          :milestone, crit, m3, after wp8, 0d
     section Week 4 · Release
     Hardening, security review, docs          :rel, after m3, 7d
-    M4 · v0.1.0-beta                          :milestone, m4, after rel, 0d
+    M4 · v0.1.0-beta                          :milestone, crit, m4, after rel, 0d
     section Windows
     Core on Windows (W1)                      :win1, after m1, 7d
     Hyper-V backend (W2)                      :win2, after win1, 7d
@@ -107,16 +112,28 @@ Generated daily from the [task board](https://github.com/tribune-project/tribune
 Linux MVP: **0 of 92** person-days done (0%) · 96 open tasks
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
 xychart-beta
-  title "Work package progress, % of estimated person-days done"
-  x-axis ["WP0", "WP1", "WP2", "WP3", "WP4", "WP5", "WP6", "WP7", "WP8", "WP9", "WP11", "WP12", "WP13", "WP7b", "WP10", "WP14", "WP15", "W1", "W2", "W3", "W4", "W5", "W6"]
+  title "Linux MVP by work package, % of estimated person-days done"
+  x-axis ["WP0", "WP1", "WP2", "WP3", "WP4", "WP5", "WP6", "WP7", "WP8", "WP9", "WP11", "WP12", "WP13"]
   y-axis "%" 0 --> 100
-  bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+```
+
+After the MVP: 0% done · Windows: 0% done
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
+xychart-beta
+  title "Linux MVP burndown, person-days left"
+  x-axis ["12-03", "12-04"]
+  y-axis "pd" 0 --> 92
+  line [92, 92]
 ```
 
 Port branch is **0** upstream commits behind
 
-<sub>Updated automatically on 2026-12-03</sub>
+<sub>Updated automatically on 2026-12-04</sub>
 <!-- status:end -->
 
 ## Contribute
