@@ -7,10 +7,10 @@ A community port of [Dictator](https://github.com/TelegramMessenger/Dictator): t
 
 **English** · [Русский](README.ru.md)
 
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange.svg)
-![Platforms: Linux | Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-informational.svg)
-[![Contributors welcome](https://img.shields.io/badge/contributors-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3A3A3E.svg?labelColor=161617&color=3A3A3E)](LICENSE)
+![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-E3A535.svg?labelColor=161617)
+![Platforms: Linux | Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-3A3A3E.svg?labelColor=161617&color=3A3A3E)
+[![Contributors welcome](https://img.shields.io/badge/contributors-welcome-3A3A3E.svg?labelColor=161617&color=3A3A3E)](CONTRIBUTING.md)
 
 </div>
 

@@ -1,6 +1,6 @@
 # Tribune brand / Бренд Tribune
 
-<p align="center"><img src="tribune-wordmark.svg" alt="Tribune" width="420"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="tribune-wordmark-reversed.svg"><img src="tribune-wordmark.svg" alt="Tribune" width="420"></picture></p>
 
 **English** · [Русский](#русский)
 
