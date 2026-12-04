@@ -77,7 +77,7 @@ Bot API (телефон) ◀── long poll ───────────�
 | Подсистема | Файлы (основные) | Что на macOS | Замена на Linux | Замена на Windows | Сложность |
 |---|---|---|---|---|---|
 | Гипервизор | `HarnessVirtualMachine.swift` (233), `Harness+Computer.swift`, `VMStorage.swift`, `Harness+DiskCopies.swift` | Virtualization.framework, EFI, virtio-vsock/fs/net, APFS-клоны | QEMU/KVM (`vhost-vsock-pci`, virtiofsd, passt/slirp, QMP), qcow2 backing files или reflink | Hyper-V + hvsock (`AF_HYPERV`); WSL2 — только явно помеченный «слабый режим», см. B4 | Высокая |
-| Гостевой образ | `ImageStore.swift`, `GoldenBuilder.swift`, `scripts/golden*` | Debian arm64 raw, сборка на Apple Silicon | Debian amd64 (+arm64), сборка в Linux CI | тот же amd64-образ в VHDX | Средняя |
+| Гостевой образ | `ImageStore.swift`, `GoldenBuilder.swift`, `scripts/golden*` | Debian arm64 raw, сборка на Apple Silicon | только Debian amd64, сборка в Linux CI | тот же amd64-образ в VHDX | Средняя |
 | Секреты и печати | `SecretStore.swift`, `StateSeal.swift`, `PairingSeal.swift`, `Harness+Credentials.swift` | Keychain с ACL | Secret Service (libsecret) с запасным зашифрованным файлом | DPAPI / Credential Manager | Средняя |
 | Проверка клиента сокета | `ClientPeer.swift`, `ClientServer.swift` | `SecCode`, audit token | `SO_PEERCRED` → `/proc/<pid>/exe` → хэш или путь из allowlist | named pipe + `GetNamedPipeClientProcessId` + Authenticode | Средняя |
 | Сокеты, процессы | `UnixSocketClient.swift`, `ProxyServer.swift`, `GuestGuardian.swift` и др. (`import Darwin`) | Darwin, kqueue | Glibc, epoll/Dispatch | WinSDK, AF_UNIX (Win10 1803+) или named pipes | Низкая (Linux) / Средняя (Win) |
@@ -149,6 +149,7 @@ Bot API (телефон) ◀── long poll ───────────�
 4. **Гипервизор на Linux — QEMU/KVM.** Cloud Hypervisor держим как вариант на будущее (его гибридный vsock через unix-сокет не требует прав на `/dev/vhost-vsock`).
 5. **Windows-VM — Hyper-V с hvsock**, потому что только он сохраняет изоляцию агента от хоста. WSL2 проще и работает на Windows Home, но не изолирует (см. B4), поэтому он — выключенный по умолчанию «слабый режим», а не основной путь.
 6. **Каталог Telegram-инструментов** получает флаг `platforms`; инструменты, которые `tg-bridge` ещё не умеет, не попадают в MCP-схемы.
+7. **Только x86_64.** Хосты на arm64 не планируются. Пользователи Asahi могут запустить оригинальный Dictator на macOS; у Raspberry Pi не хватает памяти и скорости диска для VM; в облачных ARM-серверах (Oracle Ampere, AWS Graviton) обычно нет вложенной виртуализации, то есть нет `/dev/kvm` для запуска VM; Windows на Snapdragon — ниша. Поддержка добавила бы CI на ARM и тесты к каждому релизу почти без пользователей. Код остаётся независимым от архитектуры (без зашитых имён образов и типов машин QEMU), поэтому порт на arm64 силами сообщества останется небольшой задачей, и такие PR приветствуются.
 
 ---
 

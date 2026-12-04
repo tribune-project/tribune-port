@@ -101,7 +101,7 @@ gantt
 | Linux (x86_64) | v0.1 beta | 🛠 портируем |
 | Windows 10/11 Pro | v0.1 alpha | 🛠 портируем |
 | Windows Home | позже, слабая изоляция (WSL2) | 📋 в планах |
-| Linux (arm64) | после беты | 📋 в планах |
+| Linux (arm64) | не планируется, PR приветствуются | — |
 | macOS | используйте оригинальный [Dictator](https://github.com/TelegramMessenger/Dictator) | ✅ апстрим |
 
 ## Прогресс

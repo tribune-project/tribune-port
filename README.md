@@ -101,7 +101,7 @@ gantt
 | Linux (x86_64) | v0.1 beta | 🛠 porting |
 | Windows 10/11 Pro | v0.1 alpha | 🛠 porting |
 | Windows Home | later, weaker isolation (WSL2) | 📋 planned |
-| Linux (arm64) | after beta | 📋 planned |
+| Linux (arm64) | not planned, PRs welcome | — |
 | macOS | use upstream [Dictator](https://github.com/TelegramMessenger/Dictator) | ✅ upstream |
 
 ## Progress

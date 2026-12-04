@@ -77,7 +77,7 @@ Bot API (phone) ◀── long poll ──────────────�
 | Subsystem | Main files | On macOS | Linux replacement | Windows replacement | Difficulty |
 |---|---|---|---|---|---|
 | Hypervisor | `HarnessVirtualMachine.swift` (233), `Harness+Computer.swift`, `VMStorage.swift`, `Harness+DiskCopies.swift` | Virtualization.framework, EFI, virtio-vsock/fs/net, APFS clones | QEMU/KVM (`vhost-vsock-pci`, virtiofsd, passt/slirp, QMP), qcow2 backing files or reflink | Hyper-V + hvsock (`AF_HYPERV`); WSL2 only as a clearly labelled "weak mode", see B4 | High |
-| Guest image | `ImageStore.swift`, `GoldenBuilder.swift`, `scripts/golden*` | Debian arm64 raw, built on Apple Silicon | Debian amd64 (+arm64), built in Linux CI | the same amd64 image as VHDX | Medium |
+| Guest image | `ImageStore.swift`, `GoldenBuilder.swift`, `scripts/golden*` | Debian arm64 raw, built on Apple Silicon | Debian amd64 only, built in Linux CI | the same amd64 image as VHDX | Medium |
 | Secrets and seals | `SecretStore.swift`, `StateSeal.swift`, `PairingSeal.swift`, `Harness+Credentials.swift` | Keychain with ACLs | Secret Service (libsecret) with an encrypted file fallback | DPAPI / Credential Manager | Medium |
 | Socket client check | `ClientPeer.swift`, `ClientServer.swift` | `SecCode`, audit token | `SO_PEERCRED` → `/proc/<pid>/exe` → hash or path allowlist | named pipe + `GetNamedPipeClientProcessId` + Authenticode | Medium |
 | Sockets, processes | `UnixSocketClient.swift`, `ProxyServer.swift`, `GuestGuardian.swift` and others (`import Darwin`) | Darwin, kqueue | Glibc, epoll/Dispatch | WinSDK, AF_UNIX (Win10 1803+) or named pipes | Low (Linux) / Medium (Win) |
@@ -149,6 +149,7 @@ Decisions we take now and do not reopen:
 4. **The Linux hypervisor is QEMU/KVM.** Cloud Hypervisor stays an option for later (its hybrid vsock over a unix socket needs no access to `/dev/vhost-vsock`).
 5. **The Windows VM is Hyper-V with hvsock**, because only it keeps the agent isolated from the host. WSL2 is simpler and works on Windows Home but does not isolate (see B4), so it is an off-by-default "weak mode", not the main path.
 6. **The Telegram tool catalog gets a `platforms` flag**; tools that `tg-bridge` cannot run yet stay out of the MCP schemas.
+7. **x86_64 only.** arm64 hosts are not planned. Asahi users can run upstream Dictator on macOS; a Raspberry Pi lacks the memory and disk speed for the VM; cloud ARM servers (Oracle Ampere, AWS Graviton) usually have no nested virtualization, so there is no `/dev/kvm` to run the VM; Windows on Snapdragon is a niche. Supporting it would add an ARM CI and tests to every release for almost no users. The code stays architecture-neutral (no hard-coded image names or QEMU machine types), so a community arm64 port remains a small task, and such PRs are welcome.
 
 ---
 
