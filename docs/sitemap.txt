@@ -1,0 +1,4 @@
+https://tribune-project.github.io/tribune-port/
+https://tribune-project.github.io/tribune-port/porting-plan/
+https://tribune-project.github.io/tribune-port/ru/
+https://tribune-project.github.io/tribune-port/ru/porting-plan/
