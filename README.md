@@ -124,14 +124,14 @@ After the MVP: 0% done · Windows: 0% done
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
 xychart-beta
   title "Linux MVP burndown, person-days left"
-  x-axis ["12-03", "12-04", "12-05", "12-06"]
+  x-axis ["12-03", "12-04", "12-05", "12-06", "12-07"]
   y-axis "pd" 0 --> 92
-  line [92, 92, 92, 92]
+  line [92, 92, 92, 92, 92]
 ```
 
-Port branch is **51** upstream commits behind
+Port branch is **88** upstream commits behind
 
-<sub>Updated automatically on 2026-12-06</sub>
+<sub>Updated automatically on 2026-12-07</sub>
 <!-- status:end -->
 
 ## Contribute
