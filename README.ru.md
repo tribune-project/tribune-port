@@ -124,14 +124,14 @@ xychart-beta
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
 xychart-beta
   title "Burndown Linux MVP, осталось человеко-дней"
-  x-axis ["12-03", "12-04", "12-05", "12-06", "12-07", "12-08", "12-09", "12-10"]
+  x-axis ["12-03", "12-04", "12-05", "12-06", "12-07", "12-08", "12-09", "12-10", "12-11"]
   y-axis "pd" 0 --> 92
-  line [92, 92, 92, 92, 92, 92, 92, 92]
+  line [92, 92, 92, 92, 92, 92, 92, 92, 92]
 ```
 
-Ветка порта отстаёт от апстрима на **130** коммитов
+Ветка порта отстаёт от апстрима на **137** коммитов
 
-<sub>Обновлено автоматически 2026-12-10</sub>
+<sub>Обновлено автоматически 2026-12-11</sub>
 <!-- status:end -->
 
 ## Как помочь
