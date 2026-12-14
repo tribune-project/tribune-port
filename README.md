@@ -1,9 +1,9 @@
 <div align="center">
 
-<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tribune-wordmark-reversed.svg"><img src="brand/tribune-wordmark.svg" alt="Tribune: an AI agent for your messenger, native on Linux and Windows" width="360"></picture></h1>
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tribune-wordmark-reversed.svg"><img src="brand/tribune-wordmark.svg" alt="Tribune: a cross-platform fork of Dictator" width="360"></picture></h1>
 
-**An AI agent for your messenger, native on Linux and Windows.**
-Tribune brings [Dictator](https://github.com/TelegramMessenger/Dictator), the AI agent built into Telegram for macOS, to Linux and Windows as one native app. The agent runs in an isolated VM, acts only within the rules you set, never sees your model API key, and builds the interface you ask for.
+**Tribune is a cross-platform fork of [Dictator](https://github.com/TelegramMessenger/Dictator) for Linux and Windows.**
+Dictator is the AI agent built into Telegram for macOS. Tribune brings the same agent, the same Allow / Ask / Never rules and the same Loom add-ons and screens to Linux and Windows, rewritten as one native Rust app.
 
 **English** · [Русский](README.ru.md)
 
@@ -19,21 +19,25 @@ Tribune brings [Dictator](https://github.com/TelegramMessenger/Dictator), the AI
 
 <p align="center"><img src="brand/hero.png" alt="Tribune holds a message the agent wants to send as you until you allow it" width="100%"></p>
 
-## What is Tribune?
+## What we are building
 
-**Dictator** is an AI assistant that Telegram's team builds into **Telegram for macOS**. A full AI agent ([Hermes Agent](https://github.com/NousResearch/hermes-agent)) lives in a private VM on your Mac and works in your chats: it reads, searches, drafts and sends, runs background tasks, uses plugins, remembers context, and builds add-ons and widgets right inside the client, always within the rules you set.
+Dictator is only for the Mac: it needs Apple's virtualization and Telegram for macOS. Tribune is the same thing for everyone else. We take Dictator and Telegram for macOS as the reference and rebuild them as one native app for Linux and Windows:
 
-It only exists for the Mac. **Tribune brings it to Linux and Windows**, and not as a web page bolted onto a daemon: as a native messenger with the agent built in.
+| Dictator on macOS | Tribune on Linux and Windows |
+|---|---|
+| Telegram for macOS (Swift, AppKit) | a native client in Rust on [TDLib](https://github.com/tdlib/td) |
+| Loom, the UI language of its screens and add-ons | the Loom engine rewritten in Rust: the same documents run unchanged |
+| `Dictator.app`: VM, proxy, secrets, rules | the same host inside the app: QEMU/KVM or WHPX, Secret Service or DPAPI |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) in a Debian VM | unchanged |
 
-What you get:
+What you get once it lands:
 
 - **A personal AI agent in your chats.** Ask it in its own chat, or from your phone through your own bot: "summarise what I missed in Work", "tell Anna I'll be late", "every morning, list who is waiting on my reply".
 - **Nothing happens behind your back.** Every action is Allow, Ask or Never. Reading is allowed, anything that writes asks first, secret chats and service messages are never available.
-- **Real isolation.** The agent lives in a virtual machine (QEMU with KVM on Linux, WHPX on Windows) and reaches your computer only through the app.
+- **Real isolation.** The agent lives in a virtual machine and reaches your computer only through the app.
 - **Your key stays yours.** The model API key never enters the VM: the app adds it to each request and enforces your limits.
 - **Interface on request.** "Show unread mentions from work chats next to the chat list": the agent builds an add-on, shows it to you, and installs it after one click. Everything it changes can be undone.
 - **Any model.** OpenRouter, Anthropic, OpenAI, a ChatGPT plan, or a local model.
-- **A fast native app.** Rust and [TDLib](https://github.com/tdlib/td), one binary, no browser engine.
 
 ## How it works
 
@@ -150,7 +154,7 @@ Mirrors sync with upstream every 6 hours.
 ## FAQ
 
 **Is Tribune Dictator for Linux and Windows?**
-It brings Dictator, the AI agent from Telegram for macOS, to Linux and Windows. It keeps the same design (an agent in an isolated VM, a host that holds your API key, Allow/Ask/Never rules, add-ons in Loom) and is not made or endorsed by Telegram.
+Yes: it is a cross-platform fork of Dictator. It keeps the same design (an agent in an isolated VM, a host that holds your API key, Allow/Ask/Never rules, add-ons in Loom) and is not made or endorsed by Telegram.
 
 **How do I run it on Linux or Windows today?**
 Not yet: Tribune is pre-alpha. Watch the repository for v0.1, or help build it (see [Contribute](#contribute)).
