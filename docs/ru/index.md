@@ -1,30 +1,32 @@
 ---
-title: Tribune — Telegram Dictator для Linux и Windows
-description: Tribune — Telegram Dictator для Linux и Windows, порт Dictator, self-hosted ИИ-агента для Telegram в изолированной VM, на Linux и Windows силами сообщества.
+title: Tribune — нативный десктоп-клиент с ИИ-агентом Dictator для Linux и Windows
+description: Tribune — нативный десктоп-клиент для Linux и Windows на Rust со встроенным ИИ-агентом Dictator и add-ons на Loom. Агент живёт в изолированной VM и действует только в рамках твоих правил Allow / Ask / Never.
 ---
 
 # Tribune
 
-**Telegram Dictator для Linux и Windows: открытый self-hosted ИИ-агент для Telegram.**
+**Нативный десктоп-клиент для Linux и Windows со встроенным ИИ-агентом Dictator.**
 
-Tribune — порт [Dictator](https://github.com/TelegramMessenger/Dictator), ИИ-ассистента, который команда Telegram делает для Telegram for macOS. Порт делает сообщество. Агент работает в изолированной виртуальной машине, читает и действует в вашем Telegram только в рамках заданных вами разрешений и никогда не видит ваш API-ключ модели.
+Tribune написан на Rust поверх [TDLib](https://github.com/tdlib/td). Он приносит в Linux и Windows то, что [Dictator](https://github.com/TelegramMessenger/Dictator) делает на Mac. ИИ-агент живёт в изолированной виртуальной машине, действует в твоих чатах только в рамках заданных тобой правил и никогда не видит API-ключ модели. А интерфейс для тебя он собирает на **Loom** — языке интерфейса Dictator, который Tribune переписывает на Rust.
 
-!!! warning "Pre-alpha"
-    Устанавливать пока нечего: порт в работе. Tribune не связан с Telegram.
+!!! warning "Пре-альфа"
+    Устанавливать пока нечего. Tribune — проект сообщества, он не связан с Telegram.
 
-## Зачем Tribune
+## Почему Tribune
 
-- **Личный ИИ-агент в Telegram**: доступен из любого приложения Telegram через вашего бота или из локального окна чата.
-- **Настоящая изоляция:** QEMU с KVM на Linux, QEMU с WHPX на Windows. До компьютера агент достаёт только через узкие проверяемые каналы.
-- **API-ключ остаётся на хосте.** Прокси добавляет его к запросам и следит за лимитами.
-- **Разрешения под вашим контролем:** «Разрешить», «Спросить» или «Никогда» для каждого действия в Telegram.
-- **Любая модель:** OpenRouter, Anthropic, OpenAI, подписка ChatGPT или локальная модель.
-- **Плагины и MCP-инструменты:** GitHub, Notion, Gmail, Linear, Slack, браузер и другие.
+- **Нативное приложение, а не веб-страница.** Один бинарник на Rust, без браузерного движка.
+- **Агент с настоящей изоляцией.** [Hermes Agent](https://github.com/NousResearch/hermes-agent) работает в VM (QEMU с KVM на Linux, WHPX на Windows) и достаёт до компьютера только через хост приложения.
+- **Твои правила.** Allow, Ask или Never на каждое действие; секретные чаты и служебные сообщения недоступны никогда.
+- **Ключ остаётся на твоей машине.** Прокси хоста сам добавляет его к каждому запросу к модели.
+- **Интерфейс, который собирает агент.** Add-ons, виджеты и собственные экраны приложения — это Loom-документы, те же, что в Dictator.
 
 ## Где мы сейчас
 
-Прочитайте [план порта](porting-plan.md): текущая архитектура, блокеры, целевое устройство, оценки и расписание по неделям. Актуальный прогресс — на [странице проекта на GitHub](https://github.com/tribune-project/tribune-port/blob/main/README.ru.md#прогресс).
+Движок Loom перенесён: все 702 Loom-документа Dictator разбираются, 700 компилируются, рантайм и раскладка их исполняют. Клиент умеет входить (по QR или номеру), показывает чаты и историю. Дальше — отправка и медиа, add-ons на живых данных, затем агент. Подробности — в [плане](plan.md).
 
-## Помогите сделать его
+## Что читать дальше
 
-Нужны навыки Swift, QEMU/KVM, TDLib, Tauri/TypeScript, упаковки для Linux и Windows/QEMU. Начните с [гайда для участников](https://github.com/tribune-project/tribune-port/blob/main/CONTRIBUTING.ru.md) и возьмите [good first issue](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue).
+- [План](plan.md): архитектура, статус, блокеры, эпики, дорожная карта, роли.
+- [Движок Loom](loom.md): как устроен и проверяется перенос Loom.
+- [Сборка из исходников](build.md): для участников.
+- [Доска задач](https://github.com/tribune-project/tribune-port/issues) и [руководство участника](https://github.com/tribune-project/tribune-port/blob/main/CONTRIBUTING.ru.md).

@@ -2,31 +2,31 @@
 
 **English** · [Русский](CONTRIBUTING.ru.md)
 
-Thank you for helping. Tribune ports Dictator, an AI agent for Telegram, from macOS to Linux and Windows. The project is big, so we work in small, well-defined tasks that anyone can pick up. This guide gets you from "I want to help" to a merged pull request.
+Thank you for helping. Tribune is a native desktop client for Linux and Windows, written in Rust, with Dictator's AI agent and the Loom UI engine built in. The project is big, so we work in small, well-defined tasks that anyone can pick up. This guide gets you from "I want to help" to a merged pull request.
 
 ## 1. Read this first (15 minutes)
 
 1. [README](README.md): what Tribune is and where we are.
-2. [Porting plan](docs/en/porting-plan.md), sections 0–4: the current architecture, blockers and the target design. Section 6 lists the roles; section 7 says who does what each week.
-3. Upstream [CONTRIBUTING.md](https://github.com/tribune-project/Dictator/blob/main/CONTRIBUTING.md): how the core is organised, if you will touch Swift code.
+2. [Plan](docs/en/plan.md): architecture, status, blockers, epics and roles.
+3. [Loom engine](docs/en/loom.md) if you will work on Loom, and [Build from source](docs/en/build.md) to get the app running.
 
 ## 2. Pick a role
 
 | Role | You know | You will work on |
 |---|---|---|
-| **C · Core** | Swift, SwiftPM, Linux | getting `HarnessCore` to build and pass tests on Linux, the platform layer |
-| **V · VM / Infra** | QEMU/KVM, Debian, disk images | the Linux hypervisor backend, the amd64 guest image |
-| **S · Security** | Linux IPC, secret storage, threat models | secret storage, socket peer checks, reviews |
-| **T · Telegram** | TDLib, Telegram API | the bot channel and `tg-bridge`, which runs Telegram actions |
-| **F · Frontend** | Tauri, TypeScript, Svelte or React | the desktop app: setup, settings, approvals, local chat |
-| **D · Desktop / DevOps** | Linux desktop, packaging, CI | host tools, AppImage/.deb, release pipeline |
-| **W · Windows** | Windows, QEMU/WHPX, Swift for Windows | the Windows port |
+| **R · Rust / Loom** | Rust, compilers, interpreters | the Loom engine, add-ons, the studio, data modules (E2, E4, E8, E9) |
+| **G · Graphics** | 2D rendering, text shaping, UI toolkits | the renderer and the app's views (E3, E7) |
+| **T · Telegram** | TDLib, Telegram API | the client, Telegram actions for the agent, data modules (E1, E6, E9) |
+| **A · Agent / VM** | QEMU/KVM, Debian, Linux networking | the agent host: VM, guest image, proxy, Hermes link (E5) |
+| **S · Security** | Linux IPC, secret storage, threat models | secrets, peer checks, policies, reviews (E5, E6) |
+| **D · Desktop / DevOps** | Linux desktop, packaging, CI | CI, AppImage/.deb/AUR, signed updates (E0, E10) |
+| **W · Windows** | Windows, WHPX, installers | the Windows build (E11) |
 
 Not sure? Test builds on your system and file a "Tested on my system" report. That help is valuable too.
 
 ## 3. Take a task
 
-1. Browse [open tasks](https://github.com/tribune-project/tribune-port/issues). Filter by `role:*`, `wp:*` or [`good first issue`](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue).
+1. Browse [open tasks](https://github.com/tribune-project/tribune-port/issues). Filter by `role:*`, `epic:*` or [`good first issue`](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue).
 2. Comment `/claim` on an unassigned task. A bot assigns it to you.
 3. Post progress at least every 5 days. A claim without activity for 5 days goes back to the pool automatically, so nobody blocks a task by forgetting it. `/unclaim` releases a task early.
 4. Each task says what "done" means and has an estimate in person-days. If it turns out much bigger, say so in the issue, and we will split it.
@@ -35,20 +35,18 @@ Not sure? Test builds on your system and file a "Tested on my system" report. Th
 
 | Change | Repository and branch |
 |---|---|
-| Porting the core (Swift, `HarnessCore`, the CLI) | [tribune-project/Dictator](https://github.com/tribune-project/Dictator), branch **`tribune`** |
-| New components (`tg-bridge`, desktop UI), docs, CI | [tribune-project/tribune-port](https://github.com/tribune-project/tribune-port), branch `main` |
-| Loom, telegram-macos, agent-desktop | read-only mirrors: do not open PRs there |
+| The app and the Loom engine (Rust) | [tribune-project/tribune](https://github.com/tribune-project/tribune), branch `main` (private until blocker B1 is settled; ask for access in an issue) |
+| Docs, the plan, CI for this repository | [tribune-project/tribune-port](https://github.com/tribune-project/tribune-port), branch `main` |
+| telegram-macos, Loom, Dictator, agent-desktop | read-only mirrors of upstream: do not open PRs there |
 
-`main` in each fork mirrors upstream and is overwritten by automation. Never commit to it.
+### Porting from Swift
 
-### Rules for the core port
+The Swift sources of Dictator and Telegram for macOS are the specification:
 
-The upstream project moves fast (dozens of commits a day). We stay able to merge it only if we wrap code instead of rewriting it:
-
-- macOS code stays as it is, under `#if os(macOS)`. A Linux change must not change macOS behaviour.
-- New platform code goes into new files, `Platform/Linux/*` and `Platform/Windows/*`, behind the platform protocols from the plan (section 4).
-- Do not reformat, rename or move upstream files. Every changed line in an upstream file is a future merge conflict.
-- Follow upstream style: clear names, no comments except task markers.
+- Port module by module and keep behaviour, including edge cases and error messages.
+- Port the module's Swift tests with every assertion. A test that needs a part not ported yet stays, marked `#[ignore = "needs …"]`.
+- Write every intentional deviation into the crate's `PORTING.md`.
+- Loom changes also run the corpus checks (`loom-check`, `loom-compile`) over all of Dictator's documents.
 
 ## 5. Pull requests
 
@@ -61,7 +59,7 @@ The upstream project moves fast (dozens of commits a day). We stay able to merge
 
 ## 6. AI-assisted contributions
 
-You may use Claude Code, Codex, Copilot or any other assistant. Most of this port is mechanical work that AI does well. Rules:
+You may use Claude Code, Codex, Copilot, Gemini or any other assistant. Porting from a clear specification is work AI does well. Rules:
 
 - You are responsible for every line you submit. Read it and understand it.
 - Give your agent [AGENTS.md](AGENTS.md). It holds the project rules in a form agents follow.
@@ -86,9 +84,8 @@ Be kind: see the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## 9. License of contributions
 
-Contributions to this repository are accepted under [Apache-2.0](LICENSE). Changes you make in the forks are also offered under Apache-2.0, while the upstream code there keeps its original terms.
+Contributions to this repository (docs, scripts) are accepted under [Apache-2.0](LICENSE). The license of the `tribune` code repository is decided once blocker B1 is settled; see the [plan](docs/en/plan.md#4-blockers).
 
 ## Maintainers
 
-- The mirror sync and the daily port sync use the `SYNC_TOKEN` repository secret: a fine-grained token owned by `tribune-project`, limited to the five repositories, with Contents, Pull requests and Workflows set to read and write. Renew it before it expires; the sync workflows fail with a clear error when it is missing.
-- When the sync opens an `upstream-conflict` issue, the maintainer on duty resolves it the same day.
+- The mirror sync uses the `SYNC_TOKEN` repository secret: a fine-grained token owned by `tribune-project`, limited to the mirror repositories, with Contents and Workflows set to read and write. Renew it before it expires; the sync workflow fails with a clear error when it is missing.

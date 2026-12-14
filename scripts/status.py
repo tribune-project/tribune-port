@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rewrites the status block in README.md and README.ru.md from GitHub issues and the upstream comparison."""
+"""Rewrites the status block in README.md and README.ru.md from the GitHub issues of each epic."""
 import csv
 import datetime
 import json
@@ -9,13 +9,12 @@ import sys
 import urllib.request
 
 REPO = os.environ.get("STATUS_REPO", "tribune-project/tribune-port")
-PORT_REPO = "tribune-project/Dictator"
-PORT_BRANCH = "tribune"
-UPSTREAM = "TelegramMessenger:main"
-WORK_PACKAGES = ["WP0", "WP1", "WP2", "WP3", "WP4", "WP5", "WP6", "WP7", "WP8", "WP9", "WP11", "WP12", "WP13",
-                 "WP7b", "WP10", "WP14", "WP15", "W1", "W2", "W3", "W4", "W5", "W6"]
-MVP = set(WORK_PACKAGES[:13])
-PACKAGE_FIELD = re.compile(r"###\s*Work package[^\n]*\n+\s*(W[P]?[0-9]+b?)\b", re.IGNORECASE)
+# Epics from docs/en/plan.md, section 5; tasks carry the label "epic:E<n>"
+EPICS = ["E0", "E1", "E2", "E3", "E4", "E10", "E5", "E6", "E7", "E8", "E9", "E11"]
+# The epics of release v0.1, the native client demo
+MVP = {"E0", "E1", "E2", "E3", "E4", "E10"}
+AGENT = {"E5", "E6", "E7", "E8"}
+PACKAGE_FIELD = re.compile(r"###\s*Epic[^\n]*\n+\s*(E[0-9]+)\b", re.IGNORECASE)
 ESTIMATE = re.compile(r"###\s*Estimate[^\n]*\n+\s*([0-9]+(?:[.,][0-9]+)?)", re.IGNORECASE)
 XY_THEME = ('%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {'
             '"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", '
@@ -25,21 +24,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BURNDOWN = os.path.join(ROOT, "data", "burndown.csv")
 TEXT = {
     "en": {
-        "progress": "Linux MVP by work package, % of estimated person-days done",
-        "later": "After the MVP: {post:.0f}% done · Windows: {win:.0f}% done",
-        "burndown": "Linux MVP burndown, person-days left",
-        "lag": "Port branch is **{n}** upstream commits behind",
+        "progress": "v0.1 native client demo by epic, % of estimated person-days done",
+        "later": "v0.2 agent: {post:.0f}% done · v0.3 and Windows: {win:.0f}% done",
+        "burndown": "v0.1 burndown, person-days left",
         "updated": "Updated automatically on {date}",
-        "summary": "Linux MVP: **{done:.0f} of {total:.0f}** person-days done ({pct:.0f}%) · {open} open tasks",
+        "summary": "v0.1: **{done:.0f} of {total:.0f}** person-days done ({pct:.0f}%) · {open} open tasks",
         "empty": "No tasks on the board yet.",
     },
     "ru": {
-        "progress": "Linux MVP по пакетам работ, % выполненных человеко-дней",
-        "later": "После MVP: выполнено {post:.0f}% · Windows: выполнено {win:.0f}%",
-        "burndown": "Burndown Linux MVP, осталось человеко-дней",
-        "lag": "Ветка порта отстаёт от апстрима на **{n}** коммитов",
+        "progress": "v0.1, демо нативного клиента, по эпикам: % выполненных человеко-дней",
+        "later": "v0.2, агент: выполнено {post:.0f}% · v0.3 и Windows: выполнено {win:.0f}%",
+        "burndown": "Burndown v0.1, осталось человеко-дней",
         "updated": "Обновлено автоматически {date}",
-        "summary": "Linux MVP: выполнено **{done:.0f} из {total:.0f}** человеко-дней ({pct:.0f}%) · открытых задач: {open}",
+        "summary": "v0.1: выполнено **{done:.0f} из {total:.0f}** человеко-дней ({pct:.0f}%) · открытых задач: {open}",
         "empty": "Задач на доске пока нет.",
     },
 }
@@ -68,10 +65,10 @@ def fetch_issues():
 def work_package(issue):
     for label in issue["labels"]:
         name = label["name"]
-        if name.startswith("wp:") and name[3:] in WORK_PACKAGES:
-            return name[3:]
+        if name.startswith("epic:") and name[5:] in EPICS:
+            return name[5:]
     match = PACKAGE_FIELD.search(issue.get("body") or "")
-    return match.group(1) if match and match.group(1) in WORK_PACKAGES else None
+    return match.group(1) if match and match.group(1) in EPICS else None
 
 
 def estimate(issue):
@@ -109,7 +106,7 @@ def record_burndown(today, remaining):
     return rows[-60:]
 
 
-def render(lang, totals, burndown, lag, today):
+def render(lang, totals, burndown, today):
     text = TEXT[lang]
     lines = []
     mvp_total = sum(v["total"] for k, v in totals.items() if k in MVP)
@@ -118,14 +115,14 @@ def render(lang, totals, burndown, lag, today):
     if totals:
         pct = 100 * mvp_done / mvp_total if mvp_total else 0
         lines.append(text["summary"].format(done=mvp_done, total=mvp_total, pct=pct, open=open_tasks))
-        packages = [p for p in WORK_PACKAGES if p in totals and p in MVP]
+        packages = [p for p in EPICS if p in totals and p in MVP]
         values = [round(100 * totals[p]["done"] / totals[p]["total"]) if totals[p]["total"] else 0 for p in packages]
         lines += ["", "```mermaid", XY_THEME, "xychart-beta", f'  title "{text["progress"]}"',
                   f"  x-axis [{', '.join(chr(34) + p + chr(34) for p in packages)}]", '  y-axis "%" 0 --> 100',
                   f"  bar [{', '.join(str(v) for v in values)}]", "```"]
         share = lambda keys: 100 * sum(totals[k]["done"] for k in keys) / (sum(totals[k]["total"] for k in keys) or 1)
         later = [k for k in totals if k not in MVP]
-        lines += ["", text["later"].format(post=share([k for k in later if k.startswith("WP")]), win=share([k for k in later if not k.startswith("WP")]))]
+        lines += ["", text["later"].format(post=share([k for k in later if k in AGENT]), win=share([k for k in later if k not in AGENT]))]
     else:
         lines.append(text["empty"])
     if len(burndown) > 1:
@@ -133,8 +130,6 @@ def render(lang, totals, burndown, lag, today):
         lines += ["", "```mermaid", XY_THEME, "xychart-beta", f'  title "{text["burndown"]}"',
                   f"  x-axis [{', '.join(chr(34) + row[0][5:] + chr(34) for row in burndown)}]", f'  y-axis "pd" 0 --> {top:g}',
                   f"  line [{', '.join(row[1] for row in burndown)}]", "```"]
-    if lag is not None:
-        lines += ["", text["lag"].format(n=lag)]
     lines += ["", f"<sub>{text['updated'].format(date=today)}</sub>"]
     return "\n".join(lines)
 
@@ -150,22 +145,13 @@ def replace_block(path, body):
         target.write(updated)
 
 
-def upstream_lag():
-    try:
-        return api(f"repos/{PORT_REPO}/compare/{PORT_BRANCH}...{UPSTREAM}")["ahead_by"]
-    except Exception as error:
-        print(f"upstream comparison failed: {error}", file=sys.stderr)
-        return None
-
-
 def main():
     today = datetime.date.today().isoformat()
     totals = tally(fetch_issues())
     remaining = sum(v["total"] - v["done"] for k, v in totals.items() if k in MVP)
     burndown = record_burndown(today, remaining) if totals else []
-    lag = upstream_lag()
-    replace_block(os.path.join(ROOT, "README.md"), render("en", totals, burndown, lag, today))
-    replace_block(os.path.join(ROOT, "README.ru.md"), render("ru", totals, burndown, lag, today))
+    replace_block(os.path.join(ROOT, "README.md"), render("en", totals, burndown, today))
+    replace_block(os.path.join(ROOT, "README.ru.md"), render("ru", totals, burndown, today))
 
 
 if __name__ == "__main__":

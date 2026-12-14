@@ -1,4 +1,8 @@
 https://tribune-project.github.io/tribune-port/
-https://tribune-project.github.io/tribune-port/porting-plan/
+https://tribune-project.github.io/tribune-port/plan/
+https://tribune-project.github.io/tribune-port/loom/
+https://tribune-project.github.io/tribune-port/build/
 https://tribune-project.github.io/tribune-port/ru/
-https://tribune-project.github.io/tribune-port/ru/porting-plan/
+https://tribune-project.github.io/tribune-port/ru/plan/
+https://tribune-project.github.io/tribune-port/ru/loom/
+https://tribune-project.github.io/tribune-port/ru/build/

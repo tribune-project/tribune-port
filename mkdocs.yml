@@ -1,5 +1,5 @@
 site_name: Tribune
-site_description: Telegram Dictator for Linux and Windows. Tribune is an open-source, self-hosted AI agent for Telegram, a community port of Dictator.
+site_description: Tribune is a native desktop client for Linux and Windows, written in Rust, with Dictator's AI agent and Loom add-ons built in.
 site_url: https://tribune-project.github.io/tribune-port/
 repo_url: https://github.com/tribune-project/tribune-port
 repo_name: tribune-project/tribune-port
@@ -61,8 +61,12 @@ plugins:
           build: true
           nav_translations:
             Home: Главная
-            Porting plan: План порта
+            Plan: План
+            Loom engine: Движок Loom
+            Build from source: Сборка из исходников
 
 nav:
   - Home: index.md
-  - Porting plan: porting-plan.md
+  - Plan: plan.md
+  - Loom engine: loom.md
+  - Build from source: build.md
