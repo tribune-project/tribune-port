@@ -1,78 +1,108 @@
 <div align="center">
 
-<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tribune-wordmark-reversed.svg"><img src="brand/tribune-wordmark.svg" alt="Tribune: a native desktop client with Dictator's AI agent, for Linux and Windows" width="360"></picture></h1>
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tribune-wordmark-reversed.svg"><img src="brand/tribune-wordmark.svg" alt="Tribune: an AI agent for your messenger, native on Linux and Windows" width="360"></picture></h1>
 
-**A native desktop client for Linux and Windows, with Dictator's AI agent built in.**
-Written in Rust on TDLib. The agent lives in an isolated VM, acts only within your rules, never sees your model key, and builds interface for you in Loom.
+**An AI agent for your messenger, native on Linux and Windows.**
+Tribune brings [Dictator](https://github.com/TelegramMessenger/Dictator), the AI agent built into Telegram for macOS, to Linux and Windows as one native app. The agent runs in an isolated VM, acts only within the rules you set, never sees your model API key, and builds the interface you ask for.
 
 **English** · [Русский](README.ru.md)
 
+[![Docs: Apache-2.0](https://img.shields.io/badge/docs-Apache--2.0-3A3A3E.svg?labelColor=161617&color=3A3A3E)](LICENSE)
 ![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-E3A535.svg?labelColor=161617)
-![Rust](https://img.shields.io/badge/Rust-native-3A3A3E.svg?labelColor=161617&color=3A3A3E)
 ![Platforms: Linux | Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-3A3A3E.svg?labelColor=161617&color=3A3A3E)
 [![Contributors welcome](https://img.shields.io/badge/contributors-welcome-3A3A3E.svg?labelColor=161617&color=3A3A3E)](CONTRIBUTING.md)
 
 </div>
 
-> **Status: pre-alpha, nothing to install yet.** Tribune is a community project. It is **not affiliated with, endorsed by or supported by Telegram**.
+> **Status: pre-alpha, nothing to install yet.** The engine underneath works; the app is being built now, and we are looking for contributors.
+> Tribune is a community project. It is **not affiliated with, endorsed by or supported by Telegram**.
+
+<p align="center"><img src="brand/hero.png" alt="Tribune holds a message the agent wants to send as you until you allow it" width="100%"></p>
 
 ## What is Tribune?
 
-[Dictator](https://github.com/TelegramMessenger/Dictator) is an AI agent built into Telegram for macOS: [Hermes Agent](https://github.com/NousResearch/hermes-agent) in a private VM that reads, searches, drafts and sends within the rules you set, and builds add-ons and changes the client's screens in **Loom**, Dictator's UI language. It exists only on the Mac.
+**Dictator** is an AI assistant that Telegram's team builds into **Telegram for macOS**. A full AI agent ([Hermes Agent](https://github.com/NousResearch/hermes-agent)) lives in a private VM on your Mac and works in your chats: it reads, searches, drafts and sends, runs background tasks, uses plugins, remembers context, and builds add-ons and widgets right inside the client, always within the rules you set.
 
-**Tribune brings it to Linux and Windows as one native app**, not a web page and not a separate daemon:
+It only exists for the Mac. **Tribune brings it to Linux and Windows**, and not as a web page bolted onto a daemon: as a native messenger with the agent built in.
 
-- **A native messenger**: Rust and [TDLib](https://github.com/tdlib/td), one binary, no browser engine.
-- **Loom, reimplemented in Rust**: the same documents Dictator uses for add-ons, widgets and the client's own screens run in Tribune.
-- **Real isolation for the agent**: Hermes runs in a VM (QEMU with KVM on Linux, WHPX on Windows) and reaches your computer only through the app's host.
-- **Your rules**: Allow, Ask or Never for every action. Secret chats and service messages are never available.
-- **Your key stays yours**: the model key lives on the host, which adds it to each request and enforces limits.
-- **Any model**: OpenRouter, Anthropic, OpenAI, a ChatGPT plan or a local model.
+What you get:
+
+- **A personal AI agent in your chats.** Ask it in its own chat, or from your phone through your own bot: "summarise what I missed in Work", "tell Anna I'll be late", "every morning, list who is waiting on my reply".
+- **Nothing happens behind your back.** Every action is Allow, Ask or Never. Reading is allowed, anything that writes asks first, secret chats and service messages are never available.
+- **Real isolation.** The agent lives in a virtual machine (QEMU with KVM on Linux, WHPX on Windows) and reaches your computer only through the app.
+- **Your key stays yours.** The model API key never enters the VM: the app adds it to each request and enforces your limits.
+- **Interface on request.** "Show unread mentions from work chats next to the chat list": the agent builds an add-on, shows it to you, and installs it after one click. Everything it changes can be undone.
+- **Any model.** OpenRouter, Anthropic, OpenAI, a ChatGPT plan, or a local model.
+- **A fast native app.** Rust and [TDLib](https://github.com/tdlib/td), one binary, no browser engine.
 
 ## How it works
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "primaryColor": "#1C1C1E", "primaryTextColor": "#EDEDEC", "primaryBorderColor": "#3A3A3E", "lineColor": "#8E8E93", "clusterBkg": "#141415", "clusterBorder": "#2C2C2E", "titleColor": "#A1A1A6", "edgeLabelBackground": "#1C1C1E", "textColor": "#EDEDEC"}}}%%
 flowchart LR
-    subgraph App["tribune (Rust)"]
-        S[Screens and add-ons<br/>Loom documents]
-        L[Loom engine<br/>compiler · VM · runtime · layout]
-        T[TDLib]
-        A[Agent host<br/>policies · actions · proxy · secrets]
+    subgraph You
+        P[Your phone<br/>via your own bot]
     end
-    subgraph VM["Isolated VM"]
-        H[Hermes Agent]
+    subgraph App["Tribune app (Rust)"]
+        UI[Chats, screens, add-ons<br/>written in Loom]
+        L[Loom engine]
+        TG[TDLib<br/>acts as you]
+        H[Agent host<br/>rules · approvals · proxy · secrets]
     end
-    S --> L
-    L <--> T
-    A <--> T
-    A <--> L
-    H <-->|vsock / pipe only| A
-    A -->|adds API key| M[(Model provider)]
+    subgraph VM["Isolated VM (Debian)"]
+        A[Hermes Agent<br/>memory · skills · tools]
+    end
+    UI <--> L <--> TG
+    H <--> TG
+    H <--> L
+    P <--> H
+    A <-->|vsock / pipe only| H
+    H -->|adds API key| M[(Model provider)]
     style VM stroke:#E3A535,stroke-width:1.5px
 ```
 
-The full design, status, blockers and epics are in the [plan](docs/en/plan.md).
+The agent never touches your account directly. It asks the app to do something; the app checks your rule (Allow, Ask or Never), shows you a card when it has to ask, and only then acts through TDLib.
 
-## Status
-
-| Part | State |
-|---|---|
-| Loom engine: syntax, values, compiler, runtime, layout | ✅ all 702 of Dictator's Loom documents parse, 700 compile; 275 tests |
-| Renderer | 🟡 basic views on a Slint paint layer |
-| Native client | 🟡 sign-in (QR, phone, 2FA), chat list, history |
-| Add-ons with live data, sending, media | next (v0.1) |
-| Agent host, VM, Telegram actions, studio | v0.2 |
-| Dictator's own screens as the app UI | v0.3 |
+The interface is written in **Loom**, Dictator's own UI language. In Dictator, 702 Loom documents make up the client's screens, add-ons and widgets, and the agent edits them with its tools. Tribune reimplements the Loom engine in Rust, so the same documents and the same agent tools work here: parity with Dictator by construction instead of rewriting every screen. The engine is already ported: all 702 documents parse, 700 compile, and the runtime lays them out exactly as the Swift original does. Details in the [plan](docs/en/plan.md) and [Loom engine](docs/en/loom.md).
 
 ## Roadmap
 
-| Release | What you get |
-|---|---|
-| **v0.1** native client demo (Linux) | a native messenger with Loom add-ons on live data |
-| **v0.2** the agent | Hermes in a VM, actions under your rules, the AI chat, add-ons built by the agent; Windows alpha |
-| **v0.3** Dictator's screens | the client's screens as Loom documents the agent can edit |
-| **v1.0** parity | everything Dictator does, plus layout as data and text previews for models without vision |
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "primaryColor": "#2A2A2D", "primaryTextColor": "#EDEDEC", "primaryBorderColor": "#3A3A3E", "lineColor": "#8E8E93", "textColor": "#8E8E93", "titleColor": "#8E8E93", "sectionBkgColor": "#8E8E93", "altSectionBkgColor": "#8E8E93", "sectionBkgColor2": "#8E8E93", "taskBkgColor": "#3A3A3E", "taskBorderColor": "#3A3A3E", "taskTextColor": "#EDEDEC", "taskTextLightColor": "#EDEDEC", "taskTextDarkColor": "#EDEDEC", "taskTextOutsideColor": "#8E8E93", "critBkgColor": "#E3A535", "critBorderColor": "#E3A535", "activeTaskBkgColor": "#E3A535", "activeTaskBorderColor": "#E3A535", "doneTaskBkgColor": "#5A5A5E", "doneTaskBorderColor": "#5A5A5E", "gridColor": "#8E8E93", "todayLineColor": "#E3A535"}}}%%
+gantt
+    title Road to Tribune v1.0
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Done
+    Loom engine in Rust (E2)                      :done, e2, 2026-12-07, 5d
+    Sign-in, chats, history (E1)                  :done, e1a, 2026-12-07, 1d
+    section v0.1 · native client
+    Sending, media, avatars, notifications (E1)   :e1, 2026-12-16, 21d
+    Renderer: exact text, effects, input (E3)     :e3, 2026-12-16, 28d
+    Add-ons on live data (E4)                     :e4, 2026-12-23, 21d
+    Packages: AppImage, .deb, AUR (E10)           :e10, 2027-01-06, 10d
+    v0.1 · native client demo                     :milestone, crit, m1, 2027-01-18, 0d
+    section v0.2 · the agent
+    Agent host: VM, proxy, secrets (E5)           :e5, 2027-01-04, 28d
+    Telegram actions under your rules (E6)        :e6, 2027-01-18, 21d
+    AI chat and approvals (E7)                    :e7, 2027-01-25, 14d
+    Studio: add-ons built by the agent (E8)       :e8, 2027-02-01, 14d
+    v0.2 · the agent                              :milestone, crit, m2, 2027-02-15, 0d
+    section v0.3 · Dictator's screens
+    Data modules and screens (E9)                 :e9, 2027-02-15, 35d
+    v0.3 · screens the agent can edit             :milestone, crit, m3, 2027-03-22, 0d
+    section Windows
+    Client, WHPX VM, installer (E11)              :e11, 2027-01-25, 35d
+```
+
+| Release | What you get | Platforms |
+|---|---|---|
+| **v0.1** native client | a native messenger with add-ons on live data | Linux |
+| **v0.2** the agent | Hermes in a VM, actions under your rules, approvals, the AI chat, add-ons built by the agent | Linux, Windows alpha |
+| **v0.3** Dictator's screens | the app's own screens as Loom documents the agent can change | Linux, Windows |
+| **v1.0** parity | everything Dictator does, plus layout as data and text previews for models without vision | Linux, Windows |
+
+Dates are targets for the current team and move with the number of contributors. macOS users: use upstream [Dictator](https://github.com/TelegramMessenger/Dictator).
 
 ## Progress
 
@@ -97,39 +127,51 @@ v0.2 agent: 0% done · v0.3 and Windows: 0% done
 
 ## Contribute
 
-1. Read [CONTRIBUTING.md](CONTRIBUTING.md): roles, how to claim a task, how we review.
-2. Pick an issue labelled [`good first issue`](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue) or one of your role's epics, and comment `/claim`.
-3. AI-assisted contributions are welcome. Follow [AGENTS.md](AGENTS.md); you stay responsible for what you submit.
+We are building this with the community, and you can help even with a few hours a week.
 
-Most wanted: **Rust**, **2D rendering and text shaping**, **TDLib**, **QEMU/KVM**, **Linux packaging**, **Windows**.
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md): roles, how to claim a task, how we review.
+2. Pick an issue labelled [`good first issue`](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue) or one from [your role's epic](https://github.com/tribune-project/tribune-port/issues?q=is%3Aopen+label%3Aepic), and comment `/claim`.
+3. AI-assisted contributions are welcome. Follow [AGENTS.md](AGENTS.md), and you stay responsible for what you submit.
+
+Most wanted: **Rust**, **2D rendering and text shaping**, **TDLib**, **QEMU/KVM**, **Linux desktop packaging**, **Windows**.
 
 ## Repositories
 
 | Repository | What it is |
 |---|---|
-| [tribune](https://github.com/tribune-project/tribune) | the app and the Loom engine (Rust); private until blocker B1 is settled |
 | [tribune-port](https://github.com/tribune-project/tribune-port) | this repo: docs, plan, task board |
-| [telegram-macos](https://github.com/tribune-project/telegram-macos), [Loom](https://github.com/tribune-project/Loom), [Dictator](https://github.com/tribune-project/Dictator) | read-only mirrors of upstream: the specification we port from |
+| [tribune](https://github.com/tribune-project/tribune) | the app and the Loom engine in Rust; private until the license question (blocker B1) is settled |
+| [telegram-macos](https://github.com/tribune-project/telegram-macos) · [Loom](https://github.com/tribune-project/Loom) · [Dictator](https://github.com/tribune-project/Dictator) | mirrors of upstream: the specification we port from |
 | [agent-desktop](https://github.com/tribune-project/agent-desktop) | mirror of agent-desktop, for desktop control |
 | [tribune-client](https://github.com/tribune-project/tribune-client) | archived: the earlier web prototype |
 
+Mirrors sync with upstream every 6 hours.
+
 ## FAQ
 
-**Is this an official Telegram product?**
-No. Tribune is an independent community project and is not affiliated with Telegram. Upstream Dictator belongs to its authors.
+**Is Tribune Dictator for Linux and Windows?**
+It brings Dictator, the AI agent from Telegram for macOS, to Linux and Windows. It keeps the same design (an agent in an isolated VM, a host that holds your API key, Allow/Ask/Never rules, add-ons in Loom) and is not made or endorsed by Telegram.
 
-**Why native and not a web app?**
-Speed, memory, and an interface the agent can build: Loom documents need a real UI engine, not a browser page with HTML glued on.
+**How do I run it on Linux or Windows today?**
+Not yet: Tribune is pre-alpha. Watch the repository for v0.1, or help build it (see [Contribute](#contribute)).
 
-**Why rewrite Loom instead of embedding something else?**
-Dictator's screens, add-ons and agent tools are all Loom. Running the same documents gives parity with Dictator without rewriting each screen.
+**Why not just run the macOS version in a VM?**
+Dictator needs Apple's Virtualization framework and Telegram for macOS. Neither runs on Linux or Windows.
+
+**Why a native app and not a web client?**
+Speed and memory, and because the agent builds interface: Loom documents need a real UI engine, not a browser page with HTML glued on. We tried the web route first; it is archived in [tribune-client](https://github.com/tribune-project/tribune-client).
+
+**Is it safe to let an AI act in my chats?**
+The agent has no direct access to your account. It asks the app to run an action, and the app checks your rule first: Allow, Ask or Never per action. Secret chats and service messages are never available. Writes ask first by default.
 
 **Can my account get banned?**
-Automated actions through a third-party client can hit Telegram's limits. Tribune uses your own `api_id`, asks before writing by default and keeps conservative limits.
+Automated actions through a third-party client can hit Telegram's limits. Tribune uses your own `api_id`, asks before writing by default, keeps conservative limits, and offers a bot-only mode that never acts as you.
 
-**What about the license?**
-Dictator has no license file and Loom lives in GPLv2 code, so we are asking the rights holder (blocker B1). Until we hear back, the code repository stays private and we publish no builds. Docs in this repository are Apache-2.0.
+**What about the code license?**
+Dictator has no license file and Loom lives in Telegram for macOS (GPLv2), so we are asking the rights holder (blocker B1). Until we hear back, the code repository stays private and we publish no builds. Docs and scripts in this repository are Apache-2.0.
 
 ## License
 
 [Apache-2.0](LICENSE) for the docs and scripts in this repository. Upstream projects keep their own licenses.
+
+<sub>Keywords: Dictator for Linux, Dictator for Windows, Dictator AI agent, AI assistant for messengers on Linux, AI agent for Windows, self-hosted AI agent, native Rust messenger client, TDLib client, Loom UI engine, Hermes Agent, MCP tools, QEMU/KVM sandbox.</sub>
