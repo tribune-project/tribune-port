@@ -79,7 +79,20 @@ The full design, status, blockers and epics are in the [plan](docs/en/plan.md).
 Generated daily from the [task board](https://github.com/tribune-project/tribune-port/issues) by [a workflow](.github/workflows/status.yml).
 
 <!-- status:start -->
-Progress appears here after the first run of the status workflow.
+v0.1: **32 of 126** person-days done (25%) · 73 open tasks
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
+xychart-beta
+  title "v0.1 native client demo by epic, % of estimated person-days done"
+  x-axis ["E0", "E1", "E2", "E3", "E4", "E10"]
+  y-axis "%" 0 --> 100
+  bar [0, 21, 58, 10, 0, 0]
+```
+
+v0.2 agent: 0% done · v0.3 and Windows: 0% done
+
+<sub>Updated automatically on 2026-12-15</sub>
 <!-- status:end -->
 
 ## Contribute
