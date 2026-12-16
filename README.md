@@ -82,15 +82,15 @@ gantt
     Sign-in, chats, history (E1)                  :done, e1a, 2026-12-07, 1d
     section v0.1 · native client
     Sending, media, avatars, notifications (E1)   :e1, 2026-12-16, 21d
-    Renderer: exact text, effects, input (E3)     :e3, 2026-12-16, 28d
+    Renderer — exact text, effects, input (E3)     :e3, 2026-12-16, 28d
     Add-ons on live data (E4)                     :e4, 2026-12-23, 21d
-    Packages: AppImage, .deb, AUR (E10)           :e10, 2027-01-06, 10d
+    Packages — AppImage, .deb, AUR (E10)           :e10, 2027-01-06, 10d
     v0.1 · native client demo                     :milestone, crit, m1, 2027-01-18, 0d
     section v0.2 · the agent
-    Agent host: VM, proxy, secrets (E5)           :e5, 2027-01-04, 28d
+    Agent host — VM, proxy, secrets (E5)           :e5, 2027-01-04, 28d
     Telegram actions under your rules (E6)        :e6, 2027-01-18, 21d
     AI chat and approvals (E7)                    :e7, 2027-01-25, 14d
-    Studio: add-ons built by the agent (E8)       :e8, 2027-02-01, 14d
+    Studio — add-ons built by the agent (E8)       :e8, 2027-02-01, 14d
     v0.2 · the agent                              :milestone, crit, m2, 2027-02-15, 0d
     section v0.3 · Dictator's screens
     Data modules and screens (E9)                 :e9, 2027-02-15, 35d
