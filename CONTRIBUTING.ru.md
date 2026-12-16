@@ -24,6 +24,8 @@
 
 Не уверены? Проверяйте сборки на своей системе и присылайте отчёты «Проверил на своей системе». Это тоже ценная помощь.
 
+В [объявлении для участников](https://github.com/tribune-project/tribune-port/discussions/180) описано, над чем работает каждая роль и с чего начать.
+
 ## 3. Возьмите задачу
 
 1. Откройте [список задач](https://github.com/tribune-project/tribune-port/issues). Фильтруйте по `role:*`, `epic:*` или [`good first issue`](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue).

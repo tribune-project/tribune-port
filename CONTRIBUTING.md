@@ -24,6 +24,8 @@ Thank you for helping. Tribune is a native desktop client for Linux and Windows,
 
 Not sure? Test builds on your system and file a "Tested on my system" report. That help is valuable too.
 
+The [call for contributors](https://github.com/tribune-project/tribune-port/discussions/180) describes what each role is working on and where to start.
+
 ## 3. Take a task
 
 1. Browse [open tasks](https://github.com/tribune-project/tribune-port/issues). Filter by `role:*`, `epic:*` or [`good first issue`](https://github.com/tribune-project/tribune-port/labels/good%20first%20issue).
