@@ -126,7 +126,16 @@ xychart-beta
 
 v0.2 agent: 0% done · v0.3 and Windows: 0% done
 
-<sub>Updated automatically on 2026-12-15</sub>
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
+xychart-beta
+  title "v0.1 burndown, person-days left"
+  x-axis ["12-15", "12-16"]
+  y-axis "pd" 0 --> 94
+  line [94, 94]
+```
+
+<sub>Updated automatically on 2026-12-16</sub>
 <!-- status:end -->
 
 ## Contribute
