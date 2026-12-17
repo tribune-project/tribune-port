@@ -82,8 +82,8 @@ Tests: 275 pass across the workspace (2026-12-15).
 
 | # | Blocker | Plan |
 |---|---|---|
-| B1 | **License of Dictator and Loom is unclear.** The Dictator repository has no license file; Telegram for macOS (where Loom lives) is GPLv2. | Ask the rights holder (E0). Until then the `tribune` code repository stays private and we publish no builds. |
-| B2 | **Renderer license and fidelity.** Slint is GPLv3 or its own royalty-free license, which may not combine with GPLv2 code; text measurement is approximate. | Decide in E3 after B1: keep Slint or move to `vello` + `parley`. |
+| B1 | ~~License of Dictator and Loom is unclear.~~ **Closed:** the app is GPL-3.0-or-later; vendored code keeps its own license. | Done (E0). The `tribune` code repository is private for now. |
+| B2 | **Renderer fidelity.** The license part is closed: Slint's GPLv3 fits the app's GPL-3.0. Text measurement is approximate. | Decide in E3: keep Slint or move to `vello` + `parley`. |
 | B3 | **Telegram's infrastructure.** Dictator's guest images and updates are signed and delivered by Telegram. | Our own signing keys and GitHub Releases (E0, E10). |
 | B4 | **Automated actions can hit Telegram limits.** | Each user's own `api_id`; writes ask first by default; conservative rate limits (E6). |
 

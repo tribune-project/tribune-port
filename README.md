@@ -153,7 +153,7 @@ Most wanted: **Rust**, **2D rendering and text shaping**, **TDLib**, **QEMU/KVM*
 | Repository | What it is |
 |---|---|
 | [tribune-port](https://github.com/tribune-project/tribune-port) | this repo: docs, plan, task board |
-| [tribune](https://github.com/tribune-project/tribune) | the app and the Loom engine in Rust; private until the license question (blocker B1) is settled |
+| [tribune](https://github.com/tribune-project/tribune) | the app and the Loom engine in Rust, GPL-3.0-or-later; private for now |
 | [telegram-macos](https://github.com/tribune-project/telegram-macos) · [Loom](https://github.com/tribune-project/Loom) · [Dictator](https://github.com/tribune-project/Dictator) | mirrors of upstream: the specification we port from |
 | [agent-desktop](https://github.com/tribune-project/agent-desktop) | mirror of agent-desktop, for desktop control |
 | [tribune-client](https://github.com/tribune-project/tribune-client) | archived: the earlier web prototype |
@@ -181,7 +181,7 @@ The agent has no direct access to your account. It asks the app to run an action
 Automated actions through a third-party client can hit Telegram's limits. Tribune uses your own `api_id`, asks before writing by default, keeps conservative limits, and offers a bot-only mode that never acts as you.
 
 **What about the code license?**
-Dictator has no license file and Loom lives in Telegram for macOS (GPLv2), so we are asking the rights holder (blocker B1). Until we hear back, the code repository stays private and we publish no builds. Docs and scripts in this repository are Apache-2.0.
+The app is GPL-3.0-or-later (blocker B1 closed). Vendored code keeps its own license. The code repository is private for now. Docs and scripts in this repository are Apache-2.0.
 
 ## License
 

@@ -153,7 +153,7 @@ xychart-beta
 | Репозиторий | Что там |
 |---|---|
 | [tribune-port](https://github.com/tribune-project/tribune-port) | этот репозиторий: документация, план, доска задач |
-| [tribune](https://github.com/tribune-project/tribune) | приложение и движок Loom на Rust; закрыт, пока не решится вопрос с лицензией (блокер B1) |
+| [tribune](https://github.com/tribune-project/tribune) | приложение и движок Loom на Rust, GPL-3.0-or-later; пока закрыт |
 | [telegram-macos](https://github.com/tribune-project/telegram-macos) · [Loom](https://github.com/tribune-project/Loom) · [Dictator](https://github.com/tribune-project/Dictator) | зеркала оригиналов, по которым мы переносим |
 | [agent-desktop](https://github.com/tribune-project/agent-desktop) | зеркало agent-desktop — управление рабочим столом |
 | [tribune-client](https://github.com/tribune-project/tribune-client) | в архиве: первый прототип на вебе |
@@ -181,7 +181,7 @@ xychart-beta
 Автоматические действия через сторонний клиент могут упереться в лимиты Telegram. Поэтому Tribune работает с вашим собственным `api_id`, по умолчанию спрашивает перед отправкой, держит лимиты с запасом и умеет работать только через бота, вообще не действуя от вашего имени.
 
 **Что с лицензией?**
-У Dictator нет файла лицензии, а Loom живёт внутри Telegram для macOS под GPLv2. Мы пишем правообладателю (блокер B1). Пока ответа нет, репозиторий с кодом закрыт, а сборки мы не выкладываем. Документация и скрипты здесь — под Apache-2.0.
+Приложение под GPL-3.0-or-later (блокер B1 закрыт). Сторонний код сохраняет свои лицензии. Репозиторий с кодом пока закрыт. Документация и скрипты здесь — под Apache-2.0.
 
 ## Лицензия
 
