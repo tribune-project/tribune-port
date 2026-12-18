@@ -130,12 +130,12 @@ v0.2, агент: выполнено 0% · v0.3 и Windows: выполнено 0
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
 xychart-beta
   title "Burndown v0.1, осталось человеко-дней"
-  x-axis ["12-15", "12-16", "12-17"]
+  x-axis ["12-15", "12-16", "12-17", "12-18"]
   y-axis "pd" 0 --> 94
-  line [94, 94, 94]
+  line [94, 94, 94, 94]
 ```
 
-<sub>Обновлено автоматически 2026-12-17</sub>
+<sub>Обновлено автоматически 2026-12-18</sub>
 <!-- status:end -->
 
 ## Как помочь
