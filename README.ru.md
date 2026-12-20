@@ -113,7 +113,7 @@ gantt
 Считается каждый день по [доске задач](https://github.com/tribune-project/tribune-port/issues) — этим занимается [workflow](.github/workflows/status.yml).
 
 <!-- status:start -->
-v0.1: выполнено **32 из 126** человеко-дней (25%) · открытых задач: 73
+v0.1: выполнено **32 из 126** человеко-дней (26%) · открытых задач: 72
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
@@ -121,7 +121,7 @@ xychart-beta
   title "v0.1, демо нативного клиента, по эпикам: % выполненных человеко-дней"
   x-axis ["E0", "E1", "E2", "E3", "E4", "E10"]
   y-axis "%" 0 --> 100
-  bar [0, 21, 58, 10, 0, 0]
+  bar [8, 21, 58, 10, 0, 0]
 ```
 
 v0.2, агент: выполнено 0% · v0.3 и Windows: выполнено 0%
@@ -130,12 +130,12 @@ v0.2, агент: выполнено 0% · v0.3 и Windows: выполнено 0
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif", "xyChart": {"backgroundColor": "transparent", "titleColor": "#8E8E93", "xAxisLabelColor": "#8E8E93", "yAxisLabelColor": "#8E8E93", "xAxisTitleColor": "#8E8E93", "yAxisTitleColor": "#8E8E93", "xAxisLineColor": "#8E8E93", "yAxisLineColor": "#8E8E93", "xAxisTickColor": "#8E8E93", "yAxisTickColor": "#8E8E93", "plotColorPalette": "#E3A535"}}}}%%
 xychart-beta
   title "Burndown v0.1, осталось человеко-дней"
-  x-axis ["12-15", "12-16", "12-17", "12-18", "12-19"]
+  x-axis ["12-15", "12-16", "12-17", "12-18", "12-19", "12-20"]
   y-axis "pd" 0 --> 94
-  line [94, 94, 94, 94, 94]
+  line [94, 94, 94, 94, 94, 93.5]
 ```
 
-<sub>Обновлено автоматически 2026-12-19</sub>
+<sub>Обновлено автоматически 2026-12-20</sub>
 <!-- status:end -->
 
 ## Как помочь
